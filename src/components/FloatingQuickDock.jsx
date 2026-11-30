@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Compass, Sparkles, Target, Map, GraduationCap, Bot, DollarSign, Calendar, UserCheck, Award, X, Brain, Cloud, Calculator, GitCompare, BookOpen, FileText } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -24,6 +24,30 @@ export default function FloatingQuickDock({
   const { t } = useLanguage();
   const { isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const dockRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleClickOutside = (e) => {
+      if (dockRef.current && !dockRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   const dockActions = [
     ...(isAuthenticated ? [{
@@ -189,10 +213,10 @@ export default function FloatingQuickDock({
   ];
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end pointer-events-none">
+    <div ref={dockRef} className="fixed bottom-6 right-6 z-50 flex flex-col items-end pointer-events-none">
       {/* Expanded Dock Menu Items */}
       {isOpen && (
-        <div className="flex flex-col items-end space-y-2.5 mb-3 pointer-events-auto transition-all duration-300 animate-in fade-in slide-in-from-bottom-4">
+        <div className="flex flex-col items-end space-y-2.5 mb-3 pointer-events-auto transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 max-h-[calc(100vh-120px)] overflow-y-auto pr-1 no-scrollbar">
           {dockActions.map((action) => {
             const Icon = action.icon;
             return (

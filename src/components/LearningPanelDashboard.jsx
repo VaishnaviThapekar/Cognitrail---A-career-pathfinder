@@ -415,6 +415,7 @@ export default function LearningPanelDashboard({
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
+    URL.revokeObjectURL(element.href);
   };
 
   if (!isAuthenticated) {
