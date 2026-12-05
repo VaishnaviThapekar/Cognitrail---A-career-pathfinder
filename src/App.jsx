@@ -1,43 +1,50 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Lightbulb, ChevronRight, Sparkles, X, Mail, Shield, FileText, Info } from 'lucide-react';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import HowItWorksSection from './components/HowItWorksSection';
 import WhyChooseSection from './components/WhyChooseSection';
 import CareerCard from './components/CareerCard';
-import CareerDetailModal from './components/CareerDetailModal';
-import AdvancedProfilePage from './components/AdvancedProfilePage';
-import CareerQuiz from './components/Careerquiz';
-import CareerNewsFeed from './components/CareerNewsFeed';
-import CareerChatbot from './components/CareerChatbot';
-import AdvancedCareerChatbot from './components/AdvancedCareerChatbot';
-import ResumeUploader from './components/ResumeUploader';
-import StudentProfile from './components/StudentProfile';
-import InterviewSimulator from './components/InterviewSimulator';
-import CareerComparison from './components/CareerComparison';
-import CollegeFinder from './components/CollegeFinder';
-import SkillsGapAnalyzer from './components/SkillsGapAnalyzer';
-import CareerRoadmapBuilder from './components/CareerRoadmapBuilder';
 import CustomScrollbar from './components/CustomScrollbar';
 import AuthModal from './components/AuthModal';
-import SalaryCalculatorModal from './components/SalaryCalculatorModal';
-import ExamCountdownTracker from './components/ExamCountdownTracker';
-import ReadinessScorecardModal from './components/ReadinessScorecardModal';
 import FloatingQuickDock from './components/FloatingQuickDock';
-import AlumniConnectModal from './components/AlumniConnectModal';
-import ScholarshipFinderModal from './components/ScholarshipFinderModal';
-import AIMockInterviewModal from './components/AIMockInterviewModal';
-import CloudSyncModal from './components/CloudSyncModal';
-import CollegeCutoffPredictorModal from './components/CollegeCutoffPredictorModal';
-import CareerDecisionMatrixModal from './components/CareerDecisionMatrixModal';
-import SkillTrendsCourseFinderModal from './components/SkillTrendsCourseFinderModal';
-import LearningPanelDashboard from './components/LearningPanelDashboard';
-import AIResumePortfolioBuilderModal from './components/AIResumePortfolioBuilderModal';
 import { LevelUpNotification, AchievementNotification, GamificationDashboard } from './components/GamificationComponents';
 import { useGamification } from './contexts/GamificationContext';
 import { useAuth } from './contexts/AuthContext';
 import { useLanguage } from './contexts/LanguageContext';
 import { CAREER_DATABASE } from './data/careerDatabase';
+
+const CareerDetailModal = lazy(() => import('./components/CareerDetailModal'));
+const AdvancedProfilePage = lazy(() => import('./components/AdvancedProfilePage'));
+const CareerQuiz = lazy(() => import('./components/Careerquiz'));
+const CareerNewsFeed = lazy(() => import('./components/CareerNewsFeed'));
+const CareerChatbot = lazy(() => import('./components/CareerChatbot'));
+const AdvancedCareerChatbot = lazy(() => import('./components/AdvancedCareerChatbot'));
+const ResumeUploader = lazy(() => import('./components/ResumeUploader'));
+const StudentProfile = lazy(() => import('./components/StudentProfile'));
+const InterviewSimulator = lazy(() => import('./components/InterviewSimulator'));
+const CareerComparison = lazy(() => import('./components/CareerComparison'));
+const CollegeFinder = lazy(() => import('./components/CollegeFinder'));
+const SkillsGapAnalyzer = lazy(() => import('./components/SkillsGapAnalyzer'));
+const CareerRoadmapBuilder = lazy(() => import('./components/CareerRoadmapBuilder'));
+const SalaryCalculatorModal = lazy(() => import('./components/SalaryCalculatorModal'));
+const ExamCountdownTracker = lazy(() => import('./components/ExamCountdownTracker'));
+const ReadinessScorecardModal = lazy(() => import('./components/ReadinessScorecardModal'));
+const AlumniConnectModal = lazy(() => import('./components/AlumniConnectModal'));
+const ScholarshipFinderModal = lazy(() => import('./components/ScholarshipFinderModal'));
+const AIMockInterviewModal = lazy(() => import('./components/AIMockInterviewModal'));
+const CloudSyncModal = lazy(() => import('./components/CloudSyncModal'));
+const CollegeCutoffPredictorModal = lazy(() => import('./components/CollegeCutoffPredictorModal'));
+const CareerDecisionMatrixModal = lazy(() => import('./components/CareerDecisionMatrixModal'));
+const SkillTrendsCourseFinderModal = lazy(() => import('./components/SkillTrendsCourseFinderModal'));
+const LearningPanelDashboard = lazy(() => import('./components/LearningPanelDashboard'));
+const AIResumePortfolioBuilderModal = lazy(() => import('./components/AIResumePortfolioBuilderModal'));
+
+const MODAL_FALLBACK = (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+    <div className="w-8 h-8 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+  </div>
+);
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -360,51 +367,65 @@ function App() {
 
       {/* Advanced Profile Page */}
       {showProfile && isAuthenticated && (
-        <AdvancedProfilePage
-          darkMode={darkMode}
-          onClose={() => setShowProfile(false)}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <AdvancedProfilePage
+            darkMode={darkMode}
+            onClose={() => setShowProfile(false)}
+          />
+        </Suspense>
       )}
 
       {/* Auth Modal rendered below so it layers cleanly if triggered inside another modal */}
 
       {showResumeUploader && (
-        <ResumeUploader onClose={() => setShowResumeUploader(false)} darkMode={darkMode} />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <ResumeUploader onClose={() => setShowResumeUploader(false)} darkMode={darkMode} />
+        </Suspense>
       )}
 
       {showStudentProfile && (
-        <StudentProfile onClose={() => setShowStudentProfile(false)} darkMode={darkMode} />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <StudentProfile onClose={() => setShowStudentProfile(false)} darkMode={darkMode} />
+        </Suspense>
       )}
 
       {showInterviewSimulator && (
-        <InterviewSimulator onClose={() => setShowInterviewSimulator(false)} darkMode={darkMode} />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <InterviewSimulator onClose={() => setShowInterviewSimulator(false)} darkMode={darkMode} />
+        </Suspense>
       )}
 
       {showSalaryCalculator && (
-        <SalaryCalculatorModal
-          onClose={() => {
-            setShowSalaryCalculator(false);
-            setSelectedCareerForSalary(null);
-          }}
-          darkMode={darkMode}
-          initialCareerName={selectedCareerForSalary?.name}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <SalaryCalculatorModal
+            onClose={() => {
+              setShowSalaryCalculator(false);
+              setSelectedCareerForSalary(null);
+            }}
+            darkMode={darkMode}
+            initialCareerName={selectedCareerForSalary?.name}
+          />
+        </Suspense>
       )}
 
       {showExamTracker && (
-        <ExamCountdownTracker onClose={() => setShowExamTracker(false)} darkMode={darkMode} />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <ExamCountdownTracker onClose={() => setShowExamTracker(false)} darkMode={darkMode} />
+        </Suspense>
       )}
 
       {showReadinessScorecard && (
-        <ReadinessScorecardModal
-          key={selectedCareerForReadiness?.name || 'default'}
-          onClose={() => {
-            setShowReadinessScorecard(false);
-            setSelectedCareerForReadiness(null);
-          }}
-          darkMode={darkMode}
-          initialRole={selectedCareerForReadiness?.name}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <ReadinessScorecardModal
+            key={selectedCareerForReadiness?.name || 'default'}
+            onClose={() => {
+              setShowReadinessScorecard(false);
+              setSelectedCareerForReadiness(null);
+            }}
+            darkMode={darkMode}
+            initialRole={selectedCareerForReadiness?.name}
+          />
+        </Suspense>
       )}
 
       {!showProfile && (
@@ -983,17 +1004,19 @@ function App() {
 
           {/* Career Detail Modal */}
           {selectedCareer && (
-            <CareerDetailModal
-              career={selectedCareer}
-              onClose={() => setSelectedCareer(null)}
-              darkMode={darkMode}
-              onSelectCareer={(c) => {
-                setSelectedCareer(c);
-                trackCareerExplored();
-              }}
-              savedCareers={savedCareers}
-              setSavedCareers={handleSavedCareersChange}
-            />
+            <Suspense fallback={MODAL_FALLBACK}>
+              <CareerDetailModal
+                career={selectedCareer}
+                onClose={() => setSelectedCareer(null)}
+                darkMode={darkMode}
+                onSelectCareer={(c) => {
+                  setSelectedCareer(c);
+                  trackCareerExplored();
+                }}
+                savedCareers={savedCareers}
+                setSavedCareers={handleSavedCareersChange}
+              />
+            </Suspense>
           )}
 
           {/* Footer */}
@@ -1113,16 +1136,18 @@ function App() {
 
       {/* Career Quiz Modal */}
       {showQuiz && (
-        <CareerQuiz
-          onClose={() => setShowQuiz(false)}
-          darkMode={darkMode}
-          onComplete={() => {
-            trackQuizComplete();
-          }}
-          onSelectCareer={(career) => {
-            setSelectedCareer(career);
-          }}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <CareerQuiz
+            onClose={() => setShowQuiz(false)}
+            darkMode={darkMode}
+            onComplete={() => {
+              trackQuizComplete();
+            }}
+            onSelectCareer={(career) => {
+              setSelectedCareer(career);
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Career News Modal */}
@@ -1140,36 +1165,43 @@ function App() {
                 <X className="w-6 h-6" />
               </button>
             </div>
-            <CareerNewsFeed darkMode={darkMode} />
+            <Suspense fallback={MODAL_FALLBACK}>
+              <CareerNewsFeed darkMode={darkMode} />
+            </Suspense>
           </div>
         </div>
       )}
 
       {/* Career Chatbot */}
       {showChatbot && (
-        <CareerChatbot
-          darkMode={darkMode}
-          onClose={() => setShowChatbot(false)}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <CareerChatbot
+            darkMode={darkMode}
+            onClose={() => setShowChatbot(false)}
+          />
+        </Suspense>
       )}
 
       {/* Advanced AI Career Advisor */}
       {showAdvancedChatbot && (
-        <AdvancedCareerChatbot
-          darkMode={darkMode}
-          onClose={() => setShowAdvancedChatbot(false)}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <AdvancedCareerChatbot
+            darkMode={darkMode}
+            onClose={() => setShowAdvancedChatbot(false)}
+          />
+        </Suspense>
       )}
 
       {/* Floating Advanced AI Button */}
       {!showAdvancedChatbot && !showChatbot && (
         <button
           onClick={() => setShowAdvancedChatbot(true)}
-          className={`fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full shadow-2xl flex items-center justify-center animate-float btn-interactive hover:scale-110 cursor-pointer group border ${darkMode
+          className={`fixed bottom-6 right-24 z-40 w-14 h-14 rounded-full shadow-2xl flex items-center justify-center animate-float btn-interactive hover:scale-110 cursor-pointer group border ${darkMode
             ? 'bg-white text-black border-zinc-300 shadow-white/10 hover:shadow-white/20'
             : 'bg-black text-white border-zinc-700 shadow-black/30 hover:shadow-black/40'
             }`}
           title="Open AI Career Advisor Pro"
+          aria-label="Open AI Career Advisor Pro"
         >
           <Sparkles className="w-6 h-6 transform group-hover:rotate-45 transition-transform duration-300" />
         </button>
@@ -1189,39 +1221,47 @@ function App() {
 
       {/* Career Comparison Modal */}
       {showComparison && (
-        <CareerComparison
-          onClose={() => setShowComparison(false)}
-          darkMode={darkMode}
-          allCareers={getAllCareers()}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <CareerComparison
+            onClose={() => setShowComparison(false)}
+            darkMode={darkMode}
+            allCareers={getAllCareers()}
+          />
+        </Suspense>
       )}
 
       {/* College Finder Modal */}
       {showCollegeFinder && (
-        <CollegeFinder
-          onClose={() => setShowCollegeFinder(false)}
-          darkMode={darkMode}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <CollegeFinder
+            onClose={() => setShowCollegeFinder(false)}
+            darkMode={darkMode}
+          />
+        </Suspense>
       )}
 
       {/* Skills Gap Analyzer Modal */}
       {showSkillsAnalyzer && (
-        <SkillsGapAnalyzer
-          onClose={() => {
-            setShowSkillsAnalyzer(false);
-            setSelectedCareerForSkills(null);
-          }}
-          darkMode={darkMode}
-          initialCareer={selectedCareerForSkills}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <SkillsGapAnalyzer
+            onClose={() => {
+              setShowSkillsAnalyzer(false);
+              setSelectedCareerForSkills(null);
+            }}
+            darkMode={darkMode}
+            initialCareer={selectedCareerForSkills}
+          />
+        </Suspense>
       )}
 
       {/* Career Roadmap Builder Modal */}
       {showRoadmapBuilder && (
-        <CareerRoadmapBuilder
-          onClose={() => setShowRoadmapBuilder(false)}
-          darkMode={darkMode}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <CareerRoadmapBuilder
+            onClose={() => setShowRoadmapBuilder(false)}
+            darkMode={darkMode}
+          />
+        </Suspense>
       )}
 
       {/* Informational Modal for Footer Links */}
@@ -1259,89 +1299,107 @@ function App() {
 
       {/* Alumni Connect Modal */}
       {showAlumniConnect && (
-        <AlumniConnectModal
-          onClose={() => setShowAlumniConnect(false)}
-          darkMode={darkMode}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <AlumniConnectModal
+            onClose={() => setShowAlumniConnect(false)}
+            darkMode={darkMode}
+          />
+        </Suspense>
       )}
 
       {/* Scholarship Finder Modal */}
       {showScholarshipFinder && (
-        <ScholarshipFinderModal
-          onClose={() => setShowScholarshipFinder(false)}
-          darkMode={darkMode}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <ScholarshipFinderModal
+            onClose={() => setShowScholarshipFinder(false)}
+            darkMode={darkMode}
+          />
+        </Suspense>
       )}
 
       {/* AI Mock Interview Modal */}
       {showMockInterview && (
-        <AIMockInterviewModal
-          onClose={() => setShowMockInterview(false)}
-          darkMode={darkMode}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <AIMockInterviewModal
+            onClose={() => setShowMockInterview(false)}
+            darkMode={darkMode}
+          />
+        </Suspense>
       )}
 
       {/* Cloud Sync Modal */}
       {showCloudSync && (
-        <CloudSyncModal
-          onClose={() => setShowCloudSync(false)}
-          darkMode={darkMode}
-          onDataRestored={(restored) => {
-            if (Array.isArray(restored?.savedCareers)) {
-              setSavedCareers(restored.savedCareers);
-            }
-          }}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <CloudSyncModal
+            onClose={() => setShowCloudSync(false)}
+            darkMode={darkMode}
+            onDataRestored={(restored) => {
+              if (Array.isArray(restored?.savedCareers)) {
+                setSavedCareers(restored.savedCareers);
+              }
+            }}
+          />
+        </Suspense>
       )}
 
       {/* College Cutoff Predictor Modal */}
       {showPredictor && (
-        <CollegeCutoffPredictorModal
-          onClose={() => setShowPredictor(false)}
-          darkMode={darkMode}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <CollegeCutoffPredictorModal
+            onClose={() => setShowPredictor(false)}
+            darkMode={darkMode}
+          />
+        </Suspense>
       )}
 
       {/* AI Decision Matrix Modal */}
       {showDecisionMatrix && (
-        <CareerDecisionMatrixModal
-          onClose={() => setShowDecisionMatrix(false)}
-          darkMode={darkMode}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <CareerDecisionMatrixModal
+            onClose={() => setShowDecisionMatrix(false)}
+            darkMode={darkMode}
+          />
+        </Suspense>
       )}
 
       {/* Skill Trends & Free Course Finder Modal */}
       {showFreeCourses && (
-        <SkillTrendsCourseFinderModal
-          onClose={() => setShowFreeCourses(false)}
-          darkMode={darkMode}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <SkillTrendsCourseFinderModal
+            onClose={() => setShowFreeCourses(false)}
+            darkMode={darkMode}
+          />
+        </Suspense>
       )}
 
       {/* Personalized Learning Panel Dashboard */}
       {showLearningPanel && (
-        <LearningPanelDashboard
-          key={chosenTargetCareerGoal?.name || 'default'}
-          onClose={() => setShowLearningPanel(false)}
-          darkMode={darkMode}
-          chosenCareer={chosenTargetCareerGoal}
-          onSelectCareer={(c) => setChosenTargetCareerGoal(c)}
-          onOpenExams={() => setShowExamTracker(true)}
-          onOpenPredictor={() => setShowPredictor(true)}
-          onOpenMockInterview={() => setShowMockInterview(true)}
-          onOpenMentors={() => setShowAlumniConnect(true)}
-          onOpenAdvisor={() => setShowAdvancedChatbot(true)}
-          onOpenSkills={() => setShowSkillsAnalyzer(true)}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <LearningPanelDashboard
+            key={chosenTargetCareerGoal?.name || 'default'}
+            onClose={() => setShowLearningPanel(false)}
+            darkMode={darkMode}
+            chosenCareer={chosenTargetCareerGoal}
+            onSelectCareer={(c) => setChosenTargetCareerGoal(c)}
+            onOpenExams={() => setShowExamTracker(true)}
+            onOpenPredictor={() => setShowPredictor(true)}
+            onOpenMockInterview={() => setShowMockInterview(true)}
+            onOpenMentors={() => setShowAlumniConnect(true)}
+            onOpenAdvisor={() => setShowAdvancedChatbot(true)}
+            onOpenSkills={() => setShowSkillsAnalyzer(true)}
+          />
+        </Suspense>
       )}
 
       {/* AI Resume & Portfolio Builder Modal */}
       {showResumeBuilder && (
-        <AIResumePortfolioBuilderModal
-          onClose={() => setShowResumeBuilder(false)}
-          darkMode={darkMode}
-          initialCareer={chosenTargetCareerGoal}
-        />
+        <Suspense fallback={MODAL_FALLBACK}>
+          <AIResumePortfolioBuilderModal
+            onClose={() => setShowResumeBuilder(false)}
+            darkMode={darkMode}
+            initialCareer={chosenTargetCareerGoal}
+          />
+        </Suspense>
       )}
 
       {/* Auth Modal (always above secondary modals) */}

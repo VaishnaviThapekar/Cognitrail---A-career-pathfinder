@@ -216,20 +216,20 @@ export default function FloatingQuickDock({
     <div ref={dockRef} className="fixed bottom-6 right-6 z-40 flex flex-col items-end pointer-events-none">
       {/* Expanded Dock Menu Items */}
       {isOpen && (
-        <div className="flex flex-col items-end space-y-2.5 mb-3 pointer-events-auto transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 max-h-[calc(100vh-120px)] overflow-y-auto pr-1 no-scrollbar">
+        <div className="flex flex-col items-end space-y-1.5 mb-3 pointer-events-auto transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 max-h-[calc(100vh-180px)] overflow-y-auto pr-1 no-scrollbar">
           {dockActions.map((action) => {
             const Icon = action.icon;
             return (
               <button
                 key={action.id}
                 onClick={action.onClick}
-                className="group flex items-center space-x-3 bg-[#071326]/95 border border-[#003B73] hover:border-[#0265A6] backdrop-blur-md p-2.5 px-4 rounded-xl shadow-xl hover:shadow-[0_8px_25px_rgba(2,101,166,0.35)] transition-all duration-200 transform hover:-translate-x-1"
+                className="group flex items-center space-x-3 bg-[#071326]/95 border border-[#003B73] hover:border-[#0265A6] backdrop-blur-md p-2 px-3.5 rounded-xl shadow-xl hover:shadow-[0_8px_25px_rgba(2,101,166,0.35)] transition-all duration-200 transform hover:-translate-x-1"
                 title={action.label}
               >
                 <span className="text-xs font-semibold text-[#EBF3FA] opacity-90 group-hover:opacity-100 group-hover:text-white transition-opacity">
                   {action.label}
                 </span>
-                <div className={`p-2 rounded-lg bg-gradient-to-r ${action.color} text-white shadow-md group-hover:scale-110 transition-transform`}>
+                <div className={`p-1.5 rounded-lg bg-gradient-to-r ${action.color} text-white shadow-md group-hover:scale-110 transition-transform`}>
                   <Icon className="w-4 h-4" />
                 </div>
               </button>

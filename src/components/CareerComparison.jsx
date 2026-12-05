@@ -476,7 +476,7 @@ const CareerComparison = ({ onClose, darkMode, allCareers }) => {
                 </div>
 
                 {/* Personalized Recommendation Summary */}
-                <div className={`p-4.5 rounded-2xl border ${
+                <div className={`p-4 rounded-2xl border ${
                   darkMode ? 'bg-black/60 border-zinc-800 text-zinc-300' : 'bg-zinc-100 border-zinc-300 text-zinc-800'
                 }`}>
                   <div className="text-xs sm:text-sm leading-relaxed">

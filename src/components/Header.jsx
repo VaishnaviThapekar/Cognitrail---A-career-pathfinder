@@ -175,10 +175,10 @@ const Header = ({
               <button
                 onClick={() => onOpenQuiz && onOpenQuiz()}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-                  darkMode ? 'text-[#6096BA] hover:text-white hover:bg-[#0A1E3F]' : 'text-[#0265A6] hover:bg-[#EBF3FA]'
+                  darkMode ? 'text-sky-300 hover:text-white hover:bg-[#0A1E3F]' : 'text-[#0265A6] hover:bg-[#EBF3FA]'
                 }`}
               >
-                <HelpCircle className="w-3.5 h-3.5 text-[#0265A6]" />
+                <HelpCircle className={`w-3.5 h-3.5 ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`} />
                 {t('navQuiz', 'AI Quiz')}
               </button>
 

@@ -546,8 +546,8 @@ const CareerQuiz = ({ onClose, darkMode, onComplete, onSelectCareer }) => {
                     </div>
 
                     {/* Guidance & Advisory Disclaimer */}
-                    <div className={`mb-8 p-4.5 rounded-2xl border flex items-start gap-3.5 ${
-                        darkMode ? 'bg-gradient-to-r from-[#0A1E3F] to-[#071326] border-[#003B73] text-[#6096BA]' : 'bg-gradient-to-r from-[#EBF3FA] to-[#BACDDF]/30 border-[#BACDDF] text-[#0265A6] shadow-sm'
+                    <div className={`mb-8 p-4 rounded-2xl border flex items-start gap-3.5 ${
+                        darkMode ? 'bg-gradient-to-r from-[#0A1E3F] to-[#071326] border-[#003B73] text-sky-200' : 'bg-gradient-to-r from-[#EBF3FA] to-[#BACDDF]/30 border-[#BACDDF] text-[#0265A6] shadow-sm'
                     }`}>
                         <Info className="w-5 h-5 text-[#0265A6] mt-0.5 flex-shrink-0" />
                         <div className="text-sm leading-relaxed">

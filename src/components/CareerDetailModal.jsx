@@ -306,54 +306,54 @@ const CareerDetailModal = ({
             
             {/* Top Stats Grid */}
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className={`${darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'} p-4.5 rounded-2xl border`}>
+              <div className={`${darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'} p-4 rounded-2xl border min-w-0`}>
                 <div className="flex items-center gap-2.5 mb-2">
-                  <div className={`p-2 rounded-xl border ${darkMode ? 'bg-white text-black' : 'bg-black text-white'}`}>
+                  <div className={`p-2 rounded-xl border flex-shrink-0 ${darkMode ? 'bg-white text-black' : 'bg-black text-white'}`}>
                     <DollarSign className="w-4 h-4" />
                   </div>
-                  <h3 className={`text-xs font-bold uppercase tracking-wider ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                  <h3 className={`text-xs font-bold uppercase tracking-wider leading-tight ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
                     Salary Spectrum
                   </h3>
                 </div>
-                <p className={`text-sm sm:text-base font-black ${darkMode ? 'text-white' : 'text-black'} leading-snug`}>
+                <p className={`text-sm sm:text-base font-black ${darkMode ? 'text-white' : 'text-black'} leading-snug break-words`}>
                   {salaryRange}
                 </p>
               </div>
 
-              <div className={`${darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'} p-4.5 rounded-2xl border`}>
+              <div className={`${darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'} p-4 rounded-2xl border min-w-0`}>
                 <div className="flex items-center gap-2.5 mb-2">
-                  <div className={`p-2 rounded-xl border ${darkMode ? 'bg-white text-black' : 'bg-black text-white'}`}>
+                  <div className={`p-2 rounded-xl border flex-shrink-0 ${darkMode ? 'bg-white text-black' : 'bg-black text-white'}`}>
                     <Calendar className="w-4 h-4" />
                   </div>
-                  <h3 className={`text-xs font-bold uppercase tracking-wider ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                  <h3 className={`text-xs font-bold uppercase tracking-wider leading-tight ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
                     Entry Age & Timeline
                   </h3>
                 </div>
-                <p className={`text-sm sm:text-base font-black ${darkMode ? 'text-white' : 'text-black'}`}>
+                <p className={`text-sm sm:text-base font-black ${darkMode ? 'text-white' : 'text-black'} leading-snug break-words`}>
                   {ageToStart}
                 </p>
               </div>
 
-              <div className={`${darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'} p-4.5 rounded-2xl border`}>
+              <div className={`${darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'} p-4 rounded-2xl border min-w-0`}>
                 <div className="flex items-center gap-2.5 mb-2">
-                  <div className={`p-2 rounded-xl border ${darkMode ? 'bg-emerald-950 text-emerald-400 border-emerald-800' : 'bg-emerald-50 text-emerald-600 border-emerald-200'}`}>
+                  <div className={`p-2 rounded-xl border flex-shrink-0 ${darkMode ? 'bg-emerald-950 text-emerald-400 border-emerald-800' : 'bg-emerald-50 text-emerald-600 border-emerald-200'}`}>
                     <ShieldCheck className="w-4 h-4" />
                   </div>
-                  <h3 className={`text-xs font-bold uppercase tracking-wider ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                  <h3 className={`text-xs font-bold uppercase tracking-wider leading-tight ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
                     AI Future-Proof
                   </h3>
                 </div>
-                <p className="text-sm sm:text-base font-black text-emerald-500">
+                <p className="text-sm sm:text-base font-black text-emerald-500 leading-snug">
                   {futureProofScore}% Resilient
                 </p>
               </div>
 
-              <div className={`${darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'} p-4.5 rounded-2xl border`}>
+              <div className={`${darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'} p-4 rounded-2xl border min-w-0`}>
                 <div className="flex items-center gap-2.5 mb-2">
-                  <div className={`p-2 rounded-xl border ${darkMode ? 'bg-white text-black' : 'bg-black text-white'}`}>
+                  <div className={`p-2 rounded-xl border flex-shrink-0 ${darkMode ? 'bg-white text-black' : 'bg-black text-white'}`}>
                     <Laptop className="w-4 h-4" />
                   </div>
-                  <h3 className={`text-xs font-bold uppercase tracking-wider ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                  <h3 className={`text-xs font-bold uppercase tracking-wider leading-tight ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
                     Work Flexibility
                   </h3>
                 </div>

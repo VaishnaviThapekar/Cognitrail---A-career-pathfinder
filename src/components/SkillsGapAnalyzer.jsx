@@ -531,9 +531,9 @@ Empowering Next-Gen Students • Cognitrail Career Intelligence System
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs font-bold">
-                      <span className={darkMode ? 'text-zinc-400' : 'text-zinc-600'}>{career.salary}</span>
-                      <span className={`flex items-center gap-1 ${darkMode ? 'text-white' : 'text-black'}`}>
+                    <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-3 text-xs font-bold">
+                      <span className={`min-w-0 truncate ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>{career.salary}</span>
+                      <span className={`flex items-center gap-1 flex-shrink-0 whitespace-nowrap ${darkMode ? 'text-white' : 'text-black'}`}>
                         <span>{career.requiredSkills.length} Skills</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </span>

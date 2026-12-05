@@ -103,17 +103,17 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
       </div>
 
       {/* Hero Content Grid (2 Columns on Desktop) */}
-      <div className="relative max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 py-10 sm:py-14 z-10">
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="relative max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 py-8 sm:py-11 z-10">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
           {/* Left Column: Text & Search CTA */}
           <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
             
             {/* Top Live Engine Status Pill */}
-            <div className="flex flex-wrap items-center gap-2.5 mb-6 justify-center lg:justify-start">
+            <div className="flex flex-wrap items-center gap-2.5 mb-5 justify-center lg:justify-start">
               <div className={`inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border backdrop-blur-md shadow-md ${
                 darkMode 
-                  ? 'bg-[#071326]/90 border-[#003B73] text-zinc-200 shadow-[#0265A6]/15' 
+                  ? 'bg-[#071326]/90 border-[#003B73] text-zinc-100 shadow-[#0265A6]/15' 
                   : 'bg-white/95 border-[#BACDDF] text-zinc-800 shadow-sm'
               }`}>
                 <span className="relative flex h-2.5 w-2.5">
@@ -126,15 +126,15 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
               </div>
 
               <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border ${
-                darkMode ? 'bg-[#071326]/60 border-[#003B73] text-[#6096BA]' : 'bg-[#EBF3FA] border-[#BACDDF] text-[#0265A6]'
+                darkMode ? 'bg-[#071326]/80 border-[#003B73] text-sky-300' : 'bg-[#EBF3FA] border-[#BACDDF] text-[#0265A6]'
               }`}>
-                <Activity className="w-3.5 h-3.5 animate-pulse text-[#0265A6]" />
+                <Activity className={`w-3.5 h-3.5 animate-pulse ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`} />
                 <span>150+ Careers • 500+ Colleges</span>
               </div>
             </div>
 
             {/* Hero Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-6 leading-[1.1] tracking-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-5 leading-[1.1] tracking-tight">
               <span className={darkMode ? 'text-white' : 'text-[#051C3E]'}>
                 {t('heroTitle', 'Architect Your Future.')}
               </span>
@@ -145,20 +145,20 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
             </h1>
 
             {/* Value Prop Description */}
-            <p className={`text-base sm:text-lg mb-8 leading-relaxed max-w-xl ${
-              darkMode ? 'text-zinc-300' : 'text-zinc-600'
+            <p className={`text-base sm:text-lg mb-6 leading-relaxed max-w-xl ${
+              darkMode ? 'text-zinc-200' : 'text-zinc-600'
             }`}>
               {t('heroSubtitle', 'Eliminate career uncertainty. Unlock data-driven roadmaps, real-time salary forecasts, ATS skill gap analysis, and tailored college entrance cutoffs.')}
             </p>
 
             {/* Instant Search / Query Bar */}
-            <form onSubmit={handleSearchSubmit} className="mb-8 w-full max-w-xl">
+            <form onSubmit={handleSearchSubmit} className="mb-6 w-full max-w-xl">
               <div className={`flex items-center gap-2 p-2 rounded-2xl border transition-all duration-300 ${
                 darkMode 
                   ? 'bg-[#071326] border-[#003B73] focus-within:border-[#0265A6] focus-within:ring-2 focus-within:ring-[#0265A6]/40 focus-within:shadow-[0_0_25px_rgba(2,101,166,0.3)]' 
                   : 'bg-white border-[#BACDDF] focus-within:border-[#0265A6] focus-within:ring-2 focus-within:ring-[#0265A6]/30 focus-within:shadow-[0_8px_30px_rgba(2,101,166,0.2)] shadow-sm'
               }`}>
-                <div className="pl-3 text-[#0265A6]">
+                <div className={`pl-3 ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`}>
                   <Search className="w-5 h-5" />
                 </div>
                 <input
@@ -181,7 +181,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
 
               {/* Quick Keyword Pills */}
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-3">
-                <span className={`text-[11px] font-bold ${darkMode ? 'text-[#6096BA]' : 'text-[#0265A6]'}`}>{t('trendingPaths', 'Trending Paths:')}</span>
+                <span className={`text-[11px] font-bold ${darkMode ? 'text-sky-300' : 'text-[#0265A6]'}`}>{t('trendingPaths', 'Trending Paths:')}</span>
                 {['AI & Data Science', 'MBBS Doctor', 'Investment Banking', 'UI/UX Design', 'Cybersecurity'].map((tag) => (
                   <button
                     key={tag}
@@ -196,7 +196,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
                     }}
                     className={`text-[11px] px-2.5 py-1 rounded-lg border font-semibold transition-all hover:scale-105 cursor-pointer ${
                       darkMode 
-                        ? 'bg-[#071326] border-[#003B73] text-[#6096BA] hover:text-white hover:border-[#0265A6]' 
+                        ? 'bg-[#071326] border-[#003B73] text-sky-200 hover:text-white hover:border-[#0265A6]' 
                         : 'bg-[#EBF3FA] border-[#BACDDF] text-[#0265A6] hover:bg-[#0265A6] hover:text-white'
                     }`}
                   >
@@ -207,7 +207,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
             </form>
 
             {/* Action CTAs */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-8">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-6">
               <button
                 onClick={scrollToDomains}
                 className="group relative inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl font-black text-sm btn-interactive hover-lift shadow-xl cursor-pointer bg-gradient-to-r from-[#003B73] via-[#0265A6] to-[#003B73] text-white hover:brightness-110 shadow-[#0265A6]/35"
@@ -224,27 +224,27 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
                 }}
                 className={`group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl font-bold text-sm btn-interactive hover-lift border ${
                   darkMode
-                    ? 'bg-[#071326] hover:bg-[#003B73]/60 border-[#003B73] text-[#6096BA] hover:border-[#0265A6]'
+                    ? 'bg-[#071326] hover:bg-[#003B73]/70 border-[#003B73] text-sky-200 hover:text-white hover:border-[#0265A6]'
                     : 'bg-white hover:bg-[#EBF3FA] border-[#BACDDF] text-zinc-900 shadow-md hover:border-[#0265A6]'
                 } cursor-pointer`}
               >
-                <HelpCircle className="w-5 h-5 text-[#0265A6] transition-transform group-hover:scale-110" />
+                <HelpCircle className={`w-5 h-5 transition-transform group-hover:scale-110 ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`} />
                 <span>{t('startQuizCTA', 'Take 5-Min AI Assessment')}</span>
               </button>
             </div>
 
             {/* Quick Tool Pills */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs">
-              <span className={`font-bold mr-1 ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{t('quickLaunchers', 'Instant Launchers:')}</span>
+              <span className={`font-bold mr-1 ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>{t('quickLaunchers', 'Instant Launchers:')}</span>
               <button
                 onClick={() => window.openResume && window.openResume()}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl btn-interactive hover-lift border cursor-pointer ${
                   darkMode
-                    ? 'bg-[#071326] hover:bg-[#003B73]/60 border-[#003B73] text-zinc-300'
+                    ? 'bg-[#071326] hover:bg-[#003B73]/60 border-[#003B73] text-zinc-100'
                     : 'bg-white hover:bg-[#EBF3FA] border-[#BACDDF] text-zinc-800 shadow-xs'
                 }`}
               >
-                <FileText className="w-3.5 h-3.5 text-[#0265A6]" />
+                <FileText className={`w-3.5 h-3.5 ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`} />
                 <span>{t('atsResume', 'ATS Resume')}</span>
               </button>
 
@@ -252,11 +252,11 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
                 onClick={() => window.openInterview && window.openInterview()}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl btn-interactive hover-lift border cursor-pointer ${
                   darkMode
-                    ? 'bg-[#071326] hover:bg-[#003B73]/60 border-[#003B73] text-zinc-300'
+                    ? 'bg-[#071326] hover:bg-[#003B73]/60 border-[#003B73] text-zinc-100'
                     : 'bg-white hover:bg-[#EBF3FA] border-[#BACDDF] text-zinc-800 shadow-xs'
                 }`}
               >
-                <Video className="w-3.5 h-3.5 text-[#0265A6]" />
+                <Video className={`w-3.5 h-3.5 ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`} />
                 <span>{t('aiInterview', 'AI Interview')}</span>
               </button>
 
@@ -264,11 +264,11 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
                 onClick={() => window.openSkillGap && window.openSkillGap()}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl btn-interactive hover-lift border cursor-pointer ${
                   darkMode
-                    ? 'bg-[#071326] hover:bg-[#003B73]/60 border-[#003B73] text-zinc-300'
+                    ? 'bg-[#071326] hover:bg-[#003B73]/60 border-[#003B73] text-zinc-100'
                     : 'bg-white hover:bg-[#EBF3FA] border-[#BACDDF] text-zinc-800 shadow-xs'
                 }`}
               >
-                <Target className="w-3.5 h-3.5 text-[#0265A6]" />
+                <Target className={`w-3.5 h-3.5 ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`} />
                 <span>{t('navSkills', 'Skills Gap')}</span>
               </button>
 
@@ -276,11 +276,11 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
                 onClick={() => window.openSalary && window.openSalary()}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl btn-interactive hover-lift border cursor-pointer ${
                   darkMode
-                    ? 'bg-[#071326] hover:bg-[#003B73]/60 border-[#003B73] text-zinc-300'
+                    ? 'bg-[#071326] hover:bg-[#003B73]/60 border-[#003B73] text-zinc-100'
                     : 'bg-white hover:bg-[#EBF3FA] border-[#BACDDF] text-zinc-800 shadow-xs'
                 }`}
               >
-                <DollarSign className="w-3.5 h-3.5 text-[#0265A6]" />
+                <DollarSign className={`w-3.5 h-3.5 ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`} />
                 <span>{t('salaryCalc', 'Salary Calc')}</span>
               </button>
 
@@ -288,18 +288,18 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
                 onClick={() => window.openExams && window.openExams()}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl btn-interactive hover-lift border cursor-pointer ${
                   darkMode
-                    ? 'bg-[#071326] hover:bg-[#003B73]/60 border-[#003B73] text-zinc-300'
+                    ? 'bg-[#071326] hover:bg-[#003B73]/60 border-[#003B73] text-zinc-100'
                     : 'bg-white hover:bg-[#EBF3FA] border-[#BACDDF] text-zinc-800 shadow-xs'
                 }`}
               >
-                <Clock className="w-3.5 h-3.5 text-[#0265A6]" />
+                <Clock className={`w-3.5 h-3.5 ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`} />
                 <span>{t('examTimers', 'Exam Timers')}</span>
               </button>
             </div>
           </div>
 
           {/* Right Column: Visual Hero Card Stack & Career Finder Graphic */}
-          <div className="lg:col-span-5 relative flex flex-col items-center">
+          <div className="lg:col-span-5 relative flex flex-col items-center pb-8 sm:pb-10">
             
             {/* Main Visual Showcase Container */}
             <div className="relative w-full max-w-md mx-auto group">
@@ -355,7 +355,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
                   <div className={`p-3 rounded-2xl border ${
                     darkMode ? 'bg-[#071326] border-[#003B73]' : 'bg-[#EBF3FA] border-[#BACDDF]'
                   }`}>
-                    <div className="flex items-center gap-1 text-[10px] uppercase font-bold text-[#0265A6] mb-0.5">
+                    <div className={`flex items-center gap-1 text-[10px] uppercase font-bold mb-0.5 ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`}>
                       <DollarSign className="w-3.5 h-3.5" />
                       <span>Avg CTC Package</span>
                     </div>
@@ -367,7 +367,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
                   <div className={`p-3 rounded-2xl border ${
                     darkMode ? 'bg-[#071326] border-[#003B73]' : 'bg-[#EBF3FA] border-[#BACDDF]'
                   }`}>
-                    <div className="flex items-center gap-1 text-[10px] uppercase font-bold text-[#0265A6] mb-0.5">
+                    <div className={`flex items-center gap-1 text-[10px] uppercase font-bold mb-0.5 ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`}>
                       <GraduationCap className="w-3.5 h-3.5" />
                       <span>Premier Institutes</span>
                     </div>
@@ -380,7 +380,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
                 {/* Pathway Selector Switcher Tabs */}
                 <div className="space-y-2">
                   <div className={`text-xs font-bold uppercase tracking-wider mb-2 ${
-                    darkMode ? 'text-[#6096BA]' : 'text-[#0265A6]'
+                    darkMode ? 'text-sky-300' : 'text-[#0265A6]'
                   }`}>
                     Explore AI Recommendations:
                   </div>
@@ -395,7 +395,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
                           activePathwayIndex === idx
                             ? 'bg-gradient-to-r from-[#003B73] to-[#0265A6] border-[#0265A6] text-white shadow-md scale-105'
                             : darkMode
-                              ? 'bg-[#071326] border-[#003B73] text-zinc-300 hover:text-white hover:border-[#0265A6]'
+                              ? 'bg-[#071326] border-[#003B73] text-zinc-200 hover:text-white hover:border-[#0265A6]'
                               : 'bg-[#EBF3FA] border-[#BACDDF] text-[#0265A6] hover:bg-[#0265A6] hover:text-white'
                         }`}
                       >
@@ -408,14 +408,14 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
 
                 {/* Floating Bottom Verified Badge */}
                 <div className="mt-5 pt-4 border-t border-[#003B73]/40 dark:border-[#003B73]/60 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-[#0265A6]">
+                  <div className={`flex items-center gap-1.5 font-bold ${darkMode ? 'text-sky-400' : 'text-[#0265A6]'}`}>
                     <ShieldCheck className="w-4 h-4" />
                     <span>NIRF & AI Salary Verified</span>
                   </div>
 
                   <button
                     onClick={scrollToDomains}
-                    className="font-bold text-xs text-[#0265A6] hover:underline flex items-center gap-1 cursor-pointer"
+                    className={`font-bold text-xs hover:underline flex items-center gap-1 cursor-pointer ${darkMode ? 'text-sky-300' : 'text-[#0265A6]'}`}
                   >
                     <span>View All</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -424,7 +424,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
               </div>
 
               {/* Extra Floating Badge 1: Realtime Guidance */}
-              <div className={`absolute -bottom-5 -left-4 p-3.5 rounded-2xl border shadow-xl backdrop-blur-md hidden sm:flex items-center gap-3 animate-float ${
+              <div className={`sm:absolute sm:-bottom-12 sm:-left-4 mt-4 sm:mt-0 p-3.5 rounded-2xl border shadow-xl backdrop-blur-md hidden sm:flex items-center gap-3 animate-float ${
                 darkMode ? 'bg-[#071326]/95 border-[#003B73] text-white' : 'bg-white/95 border-[#BACDDF] text-[#051C3E]'
               }`} style={{ animationDuration: '6s' }}>
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#003B73] to-[#0265A6] flex items-center justify-center text-white font-bold text-sm shadow-sm">
@@ -432,7 +432,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
                 </div>
                 <div>
                   <div className="text-xs font-black">500+ Top Colleges</div>
-                  <div className={`text-[10px] font-semibold ${darkMode ? 'text-[#6096BA]' : 'text-[#0265A6]'}`}>
+                  <div className={`text-[10px] font-semibold ${darkMode ? 'text-sky-300' : 'text-[#0265A6]'}`}>
                     Cutoffs, Fees & Admissions
                   </div>
                 </div>
@@ -473,7 +473,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
               150+
             </div>
             <div className={`text-xs font-semibold ${
-              darkMode ? 'text-[#6096BA]' : 'text-[#0265A6]'
+              darkMode ? 'text-sky-300' : 'text-[#0265A6]'
             }`}>
               Curated Career Paths
             </div>
@@ -486,7 +486,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
               500+
             </div>
             <div className={`text-xs font-semibold ${
-              darkMode ? 'text-[#6096BA]' : 'text-[#0265A6]'
+              darkMode ? 'text-sky-300' : 'text-[#0265A6]'
             }`}>
               Top Colleges & Universities
             </div>
@@ -499,7 +499,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
               45,000+
             </div>
             <div className={`text-xs font-semibold ${
-              darkMode ? 'text-[#6096BA]' : 'text-[#0265A6]'
+              darkMode ? 'text-sky-300' : 'text-[#0265A6]'
             }`}>
               Students Guided
             </div>
@@ -512,7 +512,7 @@ const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
               96%
             </div>
             <div className={`text-xs font-semibold ${
-              darkMode ? 'text-[#6096BA]' : 'text-[#0265A6]'
+              darkMode ? 'text-sky-300' : 'text-[#0265A6]'
             }`}>
               Career Clarity Index
             </div>
