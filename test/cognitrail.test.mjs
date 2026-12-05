@@ -5,7 +5,8 @@ import {
   getAllColleges, 
   getCollegesByState, 
   getCollegesByCity, 
-  getCollegeSummaryCounts,
+  getCitiesByState,
+  getAllStates,
   mergeCollegesData 
 } from '../src/data/collegesDatabase.js';
 
@@ -17,29 +18,47 @@ import {
   getWorkFlexibility, 
   generateCalendarICS 
 } from '../src/services/careerEnricher.js';
+import { resumeAnalyzer } from '../src/services/resumeAnalyzer.js';
+import { interviewCoach } from '../src/services/interviewCoach.js';
+import { aiAdvisor } from '../src/services/aiCareerAdvisor.js';
+import { salaryCoach } from '../src/services/careerCoach.js';
 
-// Merge EXTRA_COLLEGES prior to tests
+// Merge EXTRA_COLLEGES idempotently prior to tests
 mergeCollegesData(EXTRA_COLLEGES);
+mergeCollegesData(EXTRA_COLLEGES); // verify idempotency
 
-test('1. College Finder Database & City/State Mapping', (t) => {
+test('1. College Finder Database & City/State Mapping', () => {
   const allColleges = getAllColleges();
-  assert.ok(allColleges.length > 50, 'Database should contain over 50 annotated colleges');
+  assert.ok(allColleges.length > 100, `Database should contain merged colleges, found ${allColleges.length}`);
 
-  // Verify dynamic state & city property injection
+  // Verify no duplicate IDs across entire database
+  const seenIds = new Set();
   allColleges.forEach(col => {
     assert.ok(col.name, 'College should have a name');
+    assert.ok(!seenIds.has(col.id), `Duplicate college ID detected: ${col.id} (${col.name})`);
+    seenIds.add(col.id);
     assert.ok(col.state, `College ${col.name} should have state property attached`);
     assert.ok(col.city, `College ${col.name} should have city property attached`);
     assert.ok(['Tier 1', 'Tier 2', 'Tier 3'].includes(col.tier), `College ${col.name} should have valid tier classification`);
     assert.ok(['Government', 'Private'].includes(col.ownership), `College ${col.name} should have valid ownership tag`);
   });
 
-  // Verify getCollegesByState
+  // Verify unique states & aggregated cities
+  const states = getAllStates();
+  assert.equal(new Set(states).size, states.length, 'getAllStates should return deduplicated states');
+
+  // Verify getCollegesByState aggregates across split Maharashtra buckets
   const maharashtraColleges = getCollegesByState('Maharashtra');
-  assert.ok(maharashtraColleges.length > 0, 'Maharashtra should have colleges listed');
+  assert.ok(maharashtraColleges.length > 20, 'Maharashtra should aggregate colleges across buckets');
+  assert.ok(maharashtraColleges.some(c => c.name.includes('MGM Medical College')), 'Navi Mumbai college must not be dropped on merge');
   maharashtraColleges.forEach(col => {
     assert.equal(col.state, 'Maharashtra');
   });
+
+  // Verify getCitiesByState
+  const mhCities = getCitiesByState('Maharashtra');
+  assert.ok(mhCities.includes('Navi Mumbai'), 'Maharashtra cities should include Navi Mumbai');
+  assert.ok(mhCities.includes('Pune'), 'Maharashtra cities should include Pune');
 
   // Verify getCollegesByCity
   const puneColleges = getCollegesByCity('Maharashtra', 'Pune');
@@ -47,6 +66,10 @@ test('1. College Finder Database & City/State Mapping', (t) => {
   puneColleges.forEach(col => {
     assert.equal(col.city, 'Pune');
   });
+
+  // Verify IIT BHU is in Varanasi, not Lucknow
+  const varanasiColleges = getCollegesByCity('Uttar Pradesh', 'Varanasi');
+  assert.ok(varanasiColleges.some(c => c.name.includes('IIT BHU')), 'IIT BHU should map to Varanasi');
 });
 
 test('2. Career Database & Stream Coverage', (t) => {
@@ -110,7 +133,7 @@ test('4. College Cutoff Rank Probability Calculation', (t) => {
 
 test('5. ATS Resume Readiness Alignment Matrix', (t) => {
   const calculateATSScore = (matchedKeywordsCount, totalTargetKeywords, hasPortfolio, interviewScore) => {
-    const keywordMatch = Math.min(100, Math.round((matchedKeywordsCount / totalTargetKeywords) * 50));
+    const keywordMatch = Math.min(50, Math.round((matchedKeywordsCount / totalTargetKeywords) * 50));
     const portfolioScore = hasPortfolio ? 25 : 10;
     const interviewPart = Math.round((interviewScore / 100) * 25);
     return keywordMatch + portfolioScore + interviewPart;
@@ -309,4 +332,38 @@ test('11. Career Enrichment, Top Recruiters & Calendar ICS Generation', (t) => {
   assert.ok(ics.includes('END:VCALENDAR'), 'ICS must end with END:VCALENDAR');
   assert.ok(ics.includes('BEGIN:VEVENT'), 'ICS must contain VEVENT');
   assert.ok(ics.includes('SUMMARY:🎯 Cognitrail: JEE Main'), 'ICS must include exam summary');
+});
+
+test('12. Live Services Boundary Checks & Offline Resilience', async () => {
+  // 1. Word-boundary careerEnricher accuracy (prevent substring false positives like tr-ai-ner / advo-ca-te)
+  const trainerRecruiters = getTopRecruiters({ name: 'Fitness Trainer/Gym Instructor', domainKey: 'sports' });
+  assert.ok(!trainerRecruiters.includes('Google DeepMind'), 'Fitness Trainer must not receive AI company recruiters');
+
+  const lawyerRecruiters = getTopRecruiters({ name: 'Lawyer/Advocate', domainKey: 'law' });
+  assert.ok(lawyerRecruiters.some(r => r.includes('Amarchand') || r.includes('Bar')), 'Lawyer/Advocate must match legal firms, not banking');
+
+  // 2. Resume Analyzer empty/boundary extraction
+  const emptyResume = resumeAnalyzer.extractSkillsAndMatch('');
+  assert.equal(emptyResume.score, 0, 'Empty resume must return 0 score');
+  assert.equal(emptyResume.detectedSkills.length, 0, 'Empty resume must detect 0 skills');
+
+  const jsResume = resumeAnalyzer.extractSkillsAndMatch('Experienced in JavaScript and Digital Marketing. Experience at TechCorp.');
+  assert.ok(jsResume.detectedSkills.includes('JavaScript'), 'Should detect JavaScript');
+  assert.ok(!jsResume.detectedSkills.includes('Java'), 'JavaScript must not false-match Java');
+  assert.ok(!jsResume.detectedSkills.includes('Git'), 'Digital must not false-match Git');
+
+  // 3. Interview Coach empty input guard
+  const emptyEval = interviewCoach.evaluateAnswerLocally('Tell me about yourself', '');
+  assert.equal(emptyEval.score, 0, 'Blank interview response must score 0');
+
+  // 4. AI Career Advisor null query resilience & NL fallback match
+  const safeNullReply = aiAdvisor.getFallbackResponse(null);
+  assert.ok(typeof safeNullReply === 'string' && safeNullReply.length > 0, 'Null query fallback must not crash');
+
+  const nlReply = aiAdvisor.getFallbackResponse('Tell me about Software Engineer career');
+  assert.ok(nlReply.includes('Software'), 'Natural language query should match Software career in fallback');
+
+  // 5. Salary Coach inherits callAI without throwing TypeError: this.callAI is not a function
+  const salaryAdvice = await salaryCoach.getSalaryStrategy('Software Engineer', 'Bengaluru', '3');
+  assert.ok(typeof salaryAdvice === 'string' && salaryAdvice.length > 0, 'salaryCoach.getSalaryStrategy must execute without crashing');
 });

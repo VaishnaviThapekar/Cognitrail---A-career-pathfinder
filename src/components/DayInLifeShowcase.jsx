@@ -14,6 +14,13 @@ const DayInLifeShowcase = ({ career, darkMode }) => {
   const [activeTab, setActiveTab] = useState('day');
 
   const careerName = career?.name || 'Specialist Professional';
+  const careerSkills = Array.isArray(career?.skills) && career.skills.length > 0 ? career.skills : null;
+  const displayToolchain = careerSkills
+    ? careerSkills.slice(0, 6).map((sk, idx) => ({
+        name: sk,
+        category: idx < 2 ? 'Core Competency' : idx < 4 ? 'Applied Methodology' : 'Domain Specialization'
+      }))
+    : DEFAULT_TOOLCHAIN;
 
   const dailySchedule = [
     { percent: 40, label: 'Core Technical Execution', desc: 'Hands-on coding, designing, analysis, or clinical diagnosis', color: 'bg-[#003B73]' },
@@ -65,13 +72,15 @@ const DayInLifeShowcase = ({ career, darkMode }) => {
         </div>
 
         {/* Tab Buttons */}
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl border bg-[#071326]/40 dark:bg-[#071326] border-[#003B73]">
+        <div className={`flex items-center gap-1.5 p-1 rounded-2xl border ${
+          darkMode ? 'bg-[#071326] border-[#003B73]' : 'bg-[#EBF3FA] border-[#BACDDF]'
+        }`}>
           <button
             onClick={() => setActiveTab('day')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'day'
                 ? 'bg-gradient-to-r from-[#003B73] to-[#0265A6] text-white shadow-sm'
-                : 'text-zinc-400 hover:text-white'
+                : darkMode ? 'text-zinc-400 hover:text-white' : 'text-[#051C3E]/70 hover:text-[#051C3E]'
             }`}
           >
             A Typical Day
@@ -81,7 +90,7 @@ const DayInLifeShowcase = ({ career, darkMode }) => {
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'stack'
                 ? 'bg-gradient-to-r from-[#003B73] to-[#0265A6] text-white shadow-sm'
-                : 'text-zinc-400 hover:text-white'
+                : darkMode ? 'text-zinc-400 hover:text-white' : 'text-[#051C3E]/70 hover:text-[#051C3E]'
             }`}
           >
             Toolchain Stack
@@ -91,7 +100,7 @@ const DayInLifeShowcase = ({ career, darkMode }) => {
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'ladder'
                 ? 'bg-gradient-to-r from-[#003B73] to-[#0265A6] text-white shadow-sm'
-                : 'text-zinc-400 hover:text-white'
+                : darkMode ? 'text-zinc-400 hover:text-white' : 'text-[#051C3E]/70 hover:text-[#051C3E]'
             }`}
           >
             10-Year Ladder
@@ -149,7 +158,7 @@ const DayInLifeShowcase = ({ career, darkMode }) => {
       {activeTab === 'stack' && (
         <div className="space-y-4 animate-fade-in">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {DEFAULT_TOOLCHAIN.map((tool, idx) => (
+            {displayToolchain.map((tool, idx) => (
               <div
                 key={idx}
                 className={`p-4 rounded-2xl border flex flex-col justify-between hover-lift ${

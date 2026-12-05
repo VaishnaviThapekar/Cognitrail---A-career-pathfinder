@@ -204,15 +204,19 @@ const CareerRoadmapBuilder = ({ onClose, darkMode }) => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [onClose, showCreateModal, showResetConfirm]);
 
-    // Save active roadmap on changes
+    // Save active roadmap on changes (persist even when steps become empty so deletes survive reopen)
     useEffect(() => {
-        if (selectedCareer && roadmapSteps.length > 0) {
-            localStorage.setItem('cognitrail_active_roadmap_state', JSON.stringify({
-                career: selectedCareer,
-                steps: roadmapSteps
-            }));
-        } else if (!selectedCareer) {
-            localStorage.removeItem('cognitrail_active_roadmap_state');
+        try {
+            if (selectedCareer) {
+                localStorage.setItem('cognitrail_active_roadmap_state', JSON.stringify({
+                    career: selectedCareer,
+                    steps: roadmapSteps
+                }));
+            } else {
+                localStorage.removeItem('cognitrail_active_roadmap_state');
+            }
+        } catch (e) {
+            console.warn('Could not save active roadmap state:', e);
         }
     }, [selectedCareer, roadmapSteps]);
 
@@ -469,7 +473,7 @@ Exported from Cognitrail Career Pathfinder • https://cognitrail.app
                                                 <div className="text-3xl">{rm.icon}</div>
                                                 <button
                                                     onClick={(e) => handleDeleteCustomRoadmap(e, rm.id)}
-                                                    className="p-1.5 rounded-lg border border-transparent text-zinc-400 hover:text-zinc-100 hover:border-zinc-600"
+                                                    className={`p-1.5 rounded-lg border border-transparent transition-colors ${darkMode ? 'text-zinc-400 hover:text-zinc-100 hover:border-zinc-600' : 'text-zinc-500 hover:text-black hover:border-zinc-300'}`}
                                                     title="Delete Custom Roadmap"
                                                 >
                                                     <Trash2 className="w-3.5 h-3.5" />
@@ -549,7 +553,7 @@ Exported from Cognitrail Career Pathfinder • https://cognitrail.app
                         <div className={`rounded-3xl p-6 sm:p-8 mb-6 border ${darkMode ? 'bg-[#121215] border-zinc-800' : 'bg-white border-zinc-200 shadow-sm'}`}>
                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-6">
                                 <div className="flex items-start gap-4">
-                                    <span className="text-4xl p-2 rounded-2xl border ${darkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200'}">
+                                    <span className={`text-4xl p-2 rounded-2xl border ${darkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200'}`}>
                                         {selectedCareer.icon}
                                     </span>
                                     <div>
@@ -823,14 +827,14 @@ Exported from Cognitrail Career Pathfinder • https://cognitrail.app
                                         <div className="flex items-center gap-1">
                                             <button
                                                 onClick={() => handleStartEditStep(step)}
-                                                className={`p-2 rounded-lg border text-zinc-400 hover:text-white transition-all ${darkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200'}`}
+                                                className={`p-2 rounded-lg border transition-all ${darkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white' : 'bg-zinc-100 border-zinc-200 text-zinc-600 hover:text-black'}`}
                                                 title="Edit milestone"
                                             >
                                                 <Edit2 className="w-3.5 h-3.5" />
                                             </button>
                                             <button
                                                 onClick={() => handleDeleteStep(step.id)}
-                                                className={`p-2 rounded-lg border text-zinc-400 hover:text-white transition-all ${darkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-zinc-100 border-zinc-200'}`}
+                                                className={`p-2 rounded-lg border transition-all ${darkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white' : 'bg-zinc-100 border-zinc-200 text-zinc-600 hover:text-red-600'}`}
                                                 title="Delete milestone"
                                             >
                                                 <Trash2 className="w-3.5 h-3.5" />
@@ -849,7 +853,7 @@ Exported from Cognitrail Career Pathfinder • https://cognitrail.app
                         <div className={`w-full max-w-md rounded-3xl p-6 border ${darkMode ? 'bg-[#121215] border-zinc-800 text-white' : 'bg-white border-zinc-200 text-black shadow-2xl'}`}>
                             <div className="flex justify-between items-center mb-4">
                                 <h4 className="text-lg font-black">Create Custom Roadmap</h4>
-                                <button onClick={() => setShowCreateModal(false)} className="p-1.5 rounded-lg border border-zinc-700">
+                                <button onClick={() => setShowCreateModal(false)} className={`p-1.5 rounded-lg border ${darkMode ? 'border-zinc-700 text-zinc-300 hover:text-white' : 'border-zinc-300 text-zinc-600 hover:text-black'}`}>
                                     <X className="w-4 h-4" />
                                 </button>
                             </div>
@@ -891,7 +895,7 @@ Exported from Cognitrail Career Pathfinder • https://cognitrail.app
                             <div className="flex justify-end gap-2">
                                 <button
                                     onClick={() => setShowCreateModal(false)}
-                                    className="px-4 py-2 rounded-xl text-xs font-bold border border-zinc-700"
+                                    className={`px-4 py-2 rounded-xl text-xs font-bold border ${darkMode ? 'border-zinc-700 text-zinc-300' : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'}`}
                                 >
                                     Cancel
                                 </button>

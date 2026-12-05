@@ -1,8 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Calendar, BookOpen, Award, Briefcase, TrendingUp, CheckCircle2, ChevronRight, Clock, Target, Lightbulb } from 'lucide-react';
 
 const CareerRoadmap = ({ career, onClose, darkMode }) => {
     const [selectedPhase, setSelectedPhase] = useState(null);
+
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape' && onClose) onClose();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [onClose]);
+
+    if (!career) return null;
 
     // Generate roadmap phases based on career
     const generateRoadmap = () => {

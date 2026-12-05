@@ -81,26 +81,63 @@ const CareerComparison = ({ onClose, darkMode, allCareers }) => {
       .slice(0, 8);
   }, [availableCareers, selectedCareers, searchQuery]);
 
+  // Parse peak salary figure cleanly (handles LPA and Cr)
+  const extractMaxSalaryLPA = (salStr = '') => {
+    const str = String(salStr).toLowerCase();
+    let maxVal = 0;
+    const crMatches = str.matchAll(/(\d+(?:\.\d+)?)\s*cr/g);
+    for (const m of crMatches) {
+      maxVal = Math.max(maxVal, parseFloat(m[1]) * 100);
+    }
+    const lpaMatches = str.matchAll(/(\d+(?:\.\d+)?)\s*(?:lpa|l\b)/g);
+    for (const m of lpaMatches) {
+      maxVal = Math.max(maxVal, parseFloat(m[1]));
+    }
+    return maxVal;
+  };
+
   // Comparative AI Analysis Engine
   const comparisonAnalysis = useMemo(() => {
     if (selectedCareers.length < 2) return null;
 
-    // Evaluate earning ceiling
     let highestEarner = selectedCareers[0];
+    let maxSalary = extractMaxSalaryLPA(highestEarner.salaryRange);
+
     let fastestRoute = selectedCareers[0];
     let mostFlexible = selectedCareers[0];
 
-    selectedCareers.forEach(c => {
-      const sal = (c.salaryRange || '').toLowerCase();
-      if (sal.includes('cr') || sal.includes('80 lpa') || sal.includes('55 lpa') || sal.includes('45 lpa')) {
+    const getRouteSpeedScore = (edu = '') => {
+      const e = edu.toLowerCase();
+      if (e.includes('bootcamp') || e.includes('diploma') || e.includes('certification')) return 3;
+      if (e.includes('3 years') || e.includes('3-4') || e.includes('b.sc') || e.includes('b.com') || e.includes('b.des') || e.includes('bba') || e.includes('any bachelor')) return 2;
+      return 1;
+    };
+
+    const getFlexScore = (c) => {
+      const env = `${c.workEnvironment || ''} ${c.name || ''}`.toLowerCase();
+      if (env.includes('remote') || env.includes('hybrid') || env.includes('software') || env.includes('design') || env.includes('writer') || env.includes('data') || env.includes('cloud')) return 2;
+      return 1;
+    };
+
+    let bestSpeed = getRouteSpeedScore(fastestRoute.education);
+    let bestFlex = getFlexScore(mostFlexible);
+
+    selectedCareers.forEach((c) => {
+      const curSalary = extractMaxSalaryLPA(c.salaryRange);
+      if (curSalary > maxSalary) {
+        maxSalary = curSalary;
         highestEarner = c;
       }
-      const edu = (c.education || '').toLowerCase();
-      if (edu.includes('3 years') || edu.includes('b.sc') || edu.includes('b.com') || edu.includes('b.des') || edu.includes('bootcamp')) {
+
+      const speed = getRouteSpeedScore(c.education);
+      if (speed > bestSpeed || (speed === bestSpeed && c.name !== highestEarner.name)) {
+        bestSpeed = speed;
         fastestRoute = c;
       }
-      const env = (c.workEnvironment || c.name || '').toLowerCase();
-      if (env.includes('remote') || env.includes('software') || env.includes('design') || env.includes('writer')) {
+
+      const flex = getFlexScore(c);
+      if (flex > bestFlex || (flex === bestFlex && c.name !== highestEarner.name && c.name !== fastestRoute.name)) {
+        bestFlex = flex;
         mostFlexible = c;
       }
     });
@@ -111,6 +148,13 @@ const CareerComparison = ({ onClose, darkMode, allCareers }) => {
       mostFlexible
     };
   }, [selectedCareers]);
+
+  const colGridClass =
+    selectedCareers.length === 1
+      ? 'grid-cols-1'
+      : selectedCareers.length === 2
+        ? 'grid-cols-1 md:grid-cols-2'
+        : 'grid-cols-1 md:grid-cols-3';
 
   return (
     <div 
@@ -246,7 +290,7 @@ const CareerComparison = ({ onClose, darkMode, allCareers }) => {
             }`}>
               
               {/* Career Top Headers */}
-              <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x border-b border-zinc-200 dark:border-zinc-800">
+              <div className={`grid ${colGridClass} divide-y md:divide-y-0 md:divide-x border-b border-zinc-200 dark:border-zinc-800`}>
                 {selectedCareers.map((career) => (
                   <div key={career.name} className="p-6 flex flex-col justify-between">
                     <div>
@@ -280,7 +324,7 @@ const CareerComparison = ({ onClose, darkMode, allCareers }) => {
                   <DollarSign className="w-4 h-4" />
                   <span>ANNUAL COMPENSATION SPECTRUM</span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className={`grid ${colGridClass} gap-4`}>
                   {selectedCareers.map((career) => (
                     <div key={career.name} className={`p-4 rounded-2xl border ${
                       darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
@@ -299,7 +343,7 @@ const CareerComparison = ({ onClose, darkMode, allCareers }) => {
                   <GraduationCap className="w-4 h-4" />
                   <span>EDUCATION PATHWAY & DEGREE REQUIREMENTS</span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className={`grid ${colGridClass} gap-4`}>
                   {selectedCareers.map((career) => (
                     <div key={career.name} className={`p-4 rounded-2xl border ${
                       darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
@@ -323,7 +367,7 @@ const CareerComparison = ({ onClose, darkMode, allCareers }) => {
                   <TrendingUp className="w-4 h-4" />
                   <span>GROWTH OUTLOOK & MARKET TRAJECTORY</span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className={`grid ${colGridClass} gap-4`}>
                   {selectedCareers.map((career) => (
                     <div key={career.name} className={`p-4 rounded-2xl border ${
                       darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
@@ -342,7 +386,7 @@ const CareerComparison = ({ onClose, darkMode, allCareers }) => {
                   <Award className="w-4 h-4" />
                   <span>CORE REQUIRED SKILLS</span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className={`grid ${colGridClass} gap-4`}>
                   {selectedCareers.map((career) => (
                     <div key={career.name} className={`p-4 rounded-2xl border ${
                       darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'

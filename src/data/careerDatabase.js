@@ -446,9 +446,9 @@ export const CAREER_DATABASE = {
                         entranceExams: ["CAT", "XAT", "GMAT", "CFA"],
                         topColleges: [
                             { name: "IIMs", website: "https://www.iima.ac.in", rating: 4.7 },
-                            { name: "ISB", website: "https://www.ugc.ac.in", rating: 3.8 },
+                            { name: "ISB", website: "https://www.isb.edu", rating: 4.8 },
                             { name: "FMS Delhi", website: "https://www.fms.edu", rating: 4.6 },
-                            { name: "XLRI", website: "https://www.ugc.ac.in", rating: 3.8 }
+                            { name: "XLRI", website: "https://www.xlri.ac.in", rating: 4.7 }
                         ],
                         salaryRange: "₹8-18 LPA (Analyst) | ₹25-60 LPA (Associate) | ₹1-5Cr+ (VP/MD)",
                         ageToStart: "17-18 years (23+ after MBA)",
@@ -464,9 +464,9 @@ export const CAREER_DATABASE = {
                         education: "B.Com/BBA Finance (3 years) + CFP/CFA",
                         entranceExams: ["University entrance exams", "CFA Level 1-3"],
                         topColleges: [
-                            { name: "SRCC Delhi", website: "https://www.ugc.ac.in", rating: 4.5 },
-                            { name: "Christ University", website: "https://www.ugc.ac.in", rating: 4.1 },
-                            { name: "Loyola Chennai", website: "https://www.ugc.ac.in", rating: 4.0 }
+                            { name: "SRCC Delhi", website: "https://www.srcc.edu", rating: 4.7 },
+                            { name: "Christ University", website: "https://christuniversity.in", rating: 4.2 },
+                            { name: "Loyola Chennai", website: "https://www.loyolacollege.edu", rating: 4.5 }
                         ],
                         salaryRange: "₹3-8 LPA (Entry) | ₹10-25 LPA (Mid) | ₹30-70 LPA (Senior/Own firm)",
                         ageToStart: "17-18 years",
@@ -482,9 +482,9 @@ export const CAREER_DATABASE = {
                         education: "B.Sc/B.Com (3 years) + Actuarial certification (IAI)",
                         entranceExams: ["IAI exams (15 papers)"],
                         topColleges: [
-                            { name: "ISI Kolkata", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "St. Xavier's Mumbai", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "Fergusson College Pune", website: "https://www.ugc.ac.in", rating: 3.8 }
+                            { name: "ISI Kolkata", website: "https://www.isical.ac.in", rating: 4.8 },
+                            { name: "St. Xavier's Mumbai", website: "https://xaviers.edu", rating: 4.4 },
+                            { name: "Fergusson College Pune", website: "https://www.fergusson.edu", rating: 4.4 }
                         ],
                         salaryRange: "₹6-12 LPA (Entry) | ₹18-40 LPA (Fellow) | ₹60L-1.5Cr (Chief Actuary)",
                         ageToStart: "17-18 years",
@@ -527,10 +527,10 @@ export const CAREER_DATABASE = {
                         education: "BBA/B.Com (3 years) + MBA Marketing (2 years)",
                         entranceExams: ["CAT", "XAT", "MAT"],
                         topColleges: [
-                            { name: "IIM A/C", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "MICA Ahmedabad", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "XLRI", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "NMIMS Mumbai", website: "https://www.ugc.ac.in", rating: 3.8 }
+                            { name: "IIM A/C", website: "https://www.iima.ac.in", rating: 4.9 },
+                            { name: "MICA Ahmedabad", website: "https://www.mica.ac.in", rating: 4.5 },
+                            { name: "XLRI", website: "https://www.xlri.ac.in", rating: 4.7 },
+                            { name: "NMIMS Mumbai", website: "https://www.nmims.edu", rating: 4.4 }
                         ],
                         salaryRange: "₹4-10 LPA (Entry) | ₹12-35 LPA (Manager) | ₹50L-2Cr (CMO)",
                         ageToStart: "17-18 years (23+ after MBA)",
@@ -547,8 +547,8 @@ export const CAREER_DATABASE = {
                         entranceExams: ["CAT", "XAT", "CMAT"],
                         topColleges: [
                             { name: "XLRI Jamshedpur", website: "https://www.xlri.ac.in", rating: 4.7 },
-                            { name: "TISS Mumbai", website: "https://www.ugc.ac.in", rating: 4.6 },
-                            { name: "MDI Gurgaon", website: "https://www.ugc.ac.in", rating: 3.8 },
+                            { name: "TISS Mumbai", website: "https://www.tiss.edu", rating: 4.7 },
+                            { name: "MDI Gurgaon", website: "https://www.mdi.ac.in", rating: 4.6 },
                             { name: "IIMs", website: "https://www.iima.ac.in", rating: 4.7 }
                         ],
                         salaryRange: "₹4-9 LPA (Entry) | ₹12-30 LPA (Manager) | ₹40-80 LPA (CHRO)",
@@ -593,7 +593,7 @@ export const CAREER_DATABASE = {
                         topColleges: [
                             { name: "IIMs", website: "https://www.iima.ac.in", rating: 4.7 },
                             { name: "NMIMS", website: "https://www.nmims.edu", rating: 4.3 },
-                            { name: "Symbiosis", website: "https://www.ugc.ac.in", rating: 3.8 },
+                            { name: "Symbiosis", website: "https://www.siu.edu.in", rating: 4.3 },
                             { name: "Any good B-school", website: "https://www.ugc.ac.in", rating: 3.8 }
                         ],
                         salaryRange: "₹3-8 LPA (Entry) | ₹10-25 LPA (Manager) | ₹35-70 LPA (Head)",
@@ -626,7 +626,7 @@ export const CAREER_DATABASE = {
                         topColleges: [
                             { name: "NID Ahmedabad", website: "https://www.nid.edu", rating: 4.7 },
                             { name: "NIFT Delhi", website: "https://www.nift.ac.in", rating: 4.5 },
-                            { name: "Srishti Bengaluru", website: "https://www.ugc.ac.in", rating: 3.8 },
+                            { name: "Srishti Bengaluru", website: "https://srishtimanipalinstitute.in", rating: 4.3 },
                             { name: "Pearl Academy", website: "https://www.pearlacademy.com", rating: 4.2 }
                         ],
                         salaryRange: "₹2-5 LPA (Fresher) | ₹6-15 LPA (Mid) | ₹20-50 LPA (Senior/Freelance)",
@@ -664,7 +664,7 @@ export const CAREER_DATABASE = {
                         topColleges: [
                             { name: "NID Ahmedabad", website: "https://www.nid.edu", rating: 4.7 },
                             { name: "Rachana Sansad Mumbai", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "CEPT Ahmedabad", website: "https://www.ugc.ac.in", rating: 3.8 }
+                            { name: "CEPT Ahmedabad", website: "https://cept.ac.in", rating: 4.6 }
                         ],
                         salaryRange: "₹2-5 LPA (Entry) | ₹6-18 LPA (Designer) | ₹25-80 LPA (Principal/Own firm)",
                         ageToStart: "17-18 years",
@@ -700,9 +700,9 @@ export const CAREER_DATABASE = {
                         entranceExams: ["Portfolio-based", "JMI Mass Comm entrance"],
                         topColleges: [
                             { name: "JJ School of Art", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "NID", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "FTII Pune", website: "https://www.ugc.ac.in", rating: 4.5 },
-                            { name: "Srishti Bengaluru", website: "https://www.ugc.ac.in", rating: 3.8 }
+                            { name: "NID", website: "https://www.nid.edu", rating: 4.8 },
+                            { name: "FTII Pune", website: "https://ftii.ac.in", rating: 4.7 },
+                            { name: "Srishti Bengaluru", website: "https://srishtimanipalinstitute.in", rating: 4.3 }
                         ],
                         salaryRange: "₹1.5-4 LPA (Assistant) | ₹5-15 LPA (Professional) | ₹20L-1Cr+ (Celebrity/Commercial)",
                         ageToStart: "Any age (16+ to start professionally)",
@@ -778,7 +778,7 @@ export const CAREER_DATABASE = {
                         education: "Film school degree (3-4 years) or self-taught",
                         entranceExams: ["FTII entrance", "SRFTI entrance", "Whistling Woods entrance"],
                         topColleges: [
-                            { name: "FTII Pune", website: "https://www.ugc.ac.in", rating: 4.5 },
+                            { name: "FTII Pune", website: "https://ftii.ac.in", rating: 4.7 },
                             { name: "SRFTI Kolkata", website: "https://www.ugc.ac.in", rating: 4.3 },
                             { name: "Satyajit Ray Film Institute", website: "https://www.ugc.ac.in", rating: 4.3 },
                             { name: "Whistling Woods", website: "https://www.ugc.ac.in", rating: 4.0 }
@@ -804,9 +804,9 @@ export const CAREER_DATABASE = {
                         education: "BA in Languages (3 years) + Specialization/Certification",
                         entranceExams: ["University entrance exams", "Professional certification exams"],
                         topColleges: [
-                            { name: "JNU Delhi", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "EFL University Hyderabad", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "Banaras Hindu University", website: "https://www.ugc.ac.in", rating: 3.8 }
+                            { name: "JNU Delhi", website: "https://www.jnu.ac.in", rating: 4.7 },
+                            { name: "EFL University Hyderabad", website: "https://www.efluniversity.ac.in", rating: 4.4 },
+                            { name: "Banaras Hindu University", website: "https://www.bhu.ac.in", rating: 4.6 }
                         ],
                         salaryRange: "₹2-5 LPA (Entry) | ₹6-15 LPA (Experienced) | ₹20-50 LPA (UN/International/Freelance)",
                         ageToStart: "17-18 years",
@@ -824,8 +824,8 @@ export const CAREER_DATABASE = {
                         topColleges: [
                             { name: "DU", website: "https://www.du.ac.in", rating: 4.4 },
                             { name: "JNU", website: "https://www.jnu.ac.in", rating: 4.6 },
-                            { name: "Hyderabad University", website: "https://www.ugc.ac.in", rating: 4.2 },
-                            { name: "Jadavpur University", website: "https://www.ugc.ac.in", rating: 4.1 }
+                            { name: "Hyderabad University", website: "https://uohyd.ac.in", rating: 4.5 },
+                            { name: "Jadavpur University", website: "https://jadavpuruniversity.in", rating: 4.6 }
                         ],
                         salaryRange: "₹6-12 LPA (Assistant Professor) | ₹15-30 LPA (Professor) | ₹40L-1Cr (Renowned)",
                         ageToStart: "17-18 years (27-28+ to become professor)",
@@ -848,9 +848,9 @@ export const CAREER_DATABASE = {
                         education: "BA Psychology (3 years) + MA (2 years) + M.Phil/Clinical training",
                         entranceExams: ["University entrance exams", "RCI license exam"],
                         topColleges: [
-                            { name: "TISS Mumbai", website: "https://www.ugc.ac.in", rating: 4.6 },
+                            { name: "TISS Mumbai", website: "https://www.tiss.edu", rating: 4.7 },
                             { name: "DU", website: "https://www.du.ac.in", rating: 4.4 },
-                            { name: "Christ University", website: "https://www.ugc.ac.in", rating: 4.1 },
+                            { name: "Christ University", website: "https://christuniversity.in", rating: 4.2 },
                             { name: "Ambedkar University", website: "https://www.ugc.ac.in", rating: 4.0 }
                         ],
                         salaryRange: "₹3-6 LPA (Entry) | ₹8-20 LPA (Experienced) | ₹25-70 LPA (Own practice/Corporate)",
@@ -867,10 +867,10 @@ export const CAREER_DATABASE = {
                         education: "BSW (3 years) + MSW (2 years)",
                         entranceExams: ["University entrance exams", "TISS entrance"],
                         topColleges: [
-                            { name: "TISS Mumbai", website: "https://www.ugc.ac.in", rating: 4.6 },
+                            { name: "TISS Mumbai", website: "https://www.tiss.edu", rating: 4.7 },
                             { name: "Jamia Millia", website: "https://www.jmi.ac.in", rating: 4.1 },
                             { name: "DU", website: "https://www.du.ac.in", rating: 4.4 },
-                            { name: "Christ University", website: "https://www.ugc.ac.in", rating: 4.1 }
+                            { name: "Christ University", website: "https://christuniversity.in", rating: 4.2 }
                         ],
                         salaryRange: "₹2-5 LPA (Entry) | ₹5-12 LPA (Mid) | ₹15-30 LPA (NGO Head/International)",
                         ageToStart: "17-18 years",
@@ -922,7 +922,7 @@ export const CAREER_DATABASE = {
                         topColleges: [
                             { name: "Any recognized law college + exam preparation", website: "https://www.ugc.ac.in", rating: 3.8 }
                         ],
-                        salaryRange: "₹50,000-1.5 LPA (Civil Judge) | ₹2.5-4 LPA (District Judge) | ₹4-5.5 LPA (High Court/Supreme Court)",
+                        salaryRange: "₹6-18 LPA (Civil Judge) | ₹18-30 LPA (District Judge) | ₹30-66 LPA (High Court/Supreme Court)",
                         ageToStart: "21+ (minimum age for judicial exams)",
                         skills: ["Legal knowledge", "Impartiality", "Decision-making", "Ethical judgment", "Case analysis"],
                         jobOutlook: "Good - Prestigious career path",
@@ -936,8 +936,8 @@ export const CAREER_DATABASE = {
                         education: "BA LLB (5 years) or LLB (3 years) + LLM (optional)",
                         entranceExams: ["CLAT", "AILET", "LSAT"],
                         topColleges: [
-                            { name: "NLUs", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "Symbiosis Law School", website: "https://www.ugc.ac.in", rating: 3.8 },
+                            { name: "NLUs", website: "https://consortiumofnlus.ac.in", rating: 4.7 },
+                            { name: "Symbiosis Law School", website: "https://www.symlaw.ac.in", rating: 4.4 },
                             { name: "Government Law College Mumbai", website: "https://www.glc.edu", rating: 4.0 }
                         ],
                         salaryRange: "₹5-12 LPA (Entry) | ₹15-50 LPA (Mid) | ₹70L-3Cr+ (Partner/Top tier)",
@@ -956,7 +956,7 @@ export const CAREER_DATABASE = {
                         topColleges: [
                             { name: "NLU Delhi", website: "https://www.nludelhi.ac.in", rating: 4.7 },
                             { name: "NALSAR Hyderabad", website: "https://www.nalsar.ac.in", rating: 4.7 },
-                            { name: "WBNUJS Kolkata", website: "https://www.ugc.ac.in", rating: 3.8 }
+                            { name: "WBNUJS Kolkata", website: "https://www.nujs.edu", rating: 4.6 }
                         ],
                         salaryRange: "₹4-10 LPA (Entry) | ₹12-35 LPA (Mid) | ₹50L-2Cr+ (Senior)",
                         ageToStart: "17-18 years",
@@ -988,7 +988,7 @@ export const CAREER_DATABASE = {
                         topColleges: [
                             { name: "Any recognized university - degree is a prerequisite", website: "https://www.ugc.ac.in", rating: 3.8 }
                         ],
-                        salaryRange: "₹56,100/month (Entry) → ₹2.5 LPA (Cabinet Secretary - highest)",
+                        salaryRange: "₹6.7-12 LPA (Entry Level 10) → ₹30 LPA + Perks (Cabinet Secretary)",
                         ageToStart: "21-32 years (age limits for exam)",
                         skills: ["Leadership", "Administration", "Policy-making", "Communication", "General knowledge"],
                         jobOutlook: "Excellent - Most prestigious",
@@ -1004,7 +1004,7 @@ export const CAREER_DATABASE = {
                         topColleges: [
                             { name: "Any recognized university", website: "https://www.ugc.ac.in", rating: 3.5 }
                         ],
-                        salaryRange: "₹56,100/month (Entry) → ₹2.25 LPA (DGP)",
+                        salaryRange: "₹6.7-12 LPA (Entry Level 10) → ₹27 LPA + Perks (DGP)",
                         ageToStart: "21-32 years",
                         skills: ["Leadership", "Law enforcement", "Crisis management", "Physical fitness", "Decision-making"],
                         jobOutlook: "Excellent - High respect",
@@ -1020,7 +1020,7 @@ export const CAREER_DATABASE = {
                         topColleges: [
                             { name: "Any recognized university", website: "https://www.ugc.ac.in", rating: 3.5 }
                         ],
-                        salaryRange: "₹56,100/month (Entry) → ₹2.25 LPA (Foreign Secretary)",
+                        salaryRange: "₹6.7-12 LPA (Entry + Foreign Allowances) → ₹27 LPA (Foreign Secretary)",
                         ageToStart: "21-32 years",
                         skills: ["Diplomacy", "Communication", "Language skills", "Cultural awareness", "Negotiation"],
                         jobOutlook: "Excellent - Global exposure",
@@ -1036,7 +1036,7 @@ export const CAREER_DATABASE = {
                         topColleges: [
                             { name: "Any recognized university", website: "https://www.ugc.ac.in", rating: 3.5 }
                         ],
-                        salaryRange: "₹56,100/month (Entry) → ₹2.25 LPA (Chief Commissioner)",
+                        salaryRange: "₹6.7-12 LPA (Entry Level 10) → ₹27 LPA (Chief Commissioner)",
                         ageToStart: "21-32 years",
                         skills: ["Taxation knowledge", "Investigation", "Financial analysis", "Law enforcement", "Administration"],
                         jobOutlook: "Very Good - Critical function",
@@ -1052,7 +1052,7 @@ export const CAREER_DATABASE = {
                         topColleges: [
                             { name: "Any recognized university", website: "https://www.ugc.ac.in", rating: 3.5 }
                         ],
-                        salaryRange: "₹35,000-50,000/month (Entry) → ₹1.5-2 LPA (Senior)",
+                        salaryRange: "₹4.2-6 LPA (Entry) → ₹18-24 LPA (Senior Secretary)",
                         ageToStart: "21-40 years (varies by state)",
                         skills: ["Administration", "Public welfare", "Communication", "Local governance", "Leadership"],
                         jobOutlook: "Good - State development focus",
@@ -1073,11 +1073,11 @@ export const CAREER_DATABASE = {
                         education: "Any Bachelor's degree (Science/Engineering preferred for technical roles)",
                         entranceExams: ["NDA (after 12th)", "CDS (after graduation)", "TES/TGC/SSC"],
                         topColleges: [
-                            { name: "National Defence Academy Pune", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "Indian Military Academy Dehradun", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "OTA Chennai", website: "https://www.ugc.ac.in", rating: 3.8 }
+                            { name: "National Defence Academy Pune", website: "https://nda.nic.in", rating: 4.9 },
+                            { name: "Indian Military Academy Dehradun", website: "https://indianarmy.nic.in", rating: 4.8 },
+                            { name: "OTA Chennai", website: "https://indianarmy.nic.in", rating: 4.7 }
                         ],
-                        salaryRange: "₹56,100/month (Lieutenant) → ₹2.5 LPA (Field Marshal - honorary)",
+                        salaryRange: "₹6.7-11 LPA (Lieutenant + Allowances) → ₹30 LPA (General / Field Marshal)",
                         ageToStart: "16.5-19 years (NDA) | 19-24 years (CDS)",
                         skills: ["Leadership", "Physical fitness", "Strategy", "Teamwork", "Discipline"],
                         jobOutlook: "Good - Honorable service",
@@ -1091,9 +1091,9 @@ export const CAREER_DATABASE = {
                         education: "B.Tech/B.E. (for technical) or Any degree (for general)",
                         entranceExams: ["NDA", "CDS", "Direct Entry (10+2 Technical Entry Scheme)"],
                         topColleges: [
-                            { name: "Indian Naval Academy Ezhimala", website: "https://www.ugc.ac.in", rating: 3.8 }
+                            { name: "Indian Naval Academy Ezhimala", website: "https://www.ina.gov.in", rating: 4.8 }
                         ],
-                        salaryRange: "₹56,100/month (Sub Lieutenant) → ₹2.5 LPA (Admiral)",
+                        salaryRange: "₹6.7-11 LPA (Sub Lieutenant + Allowances) → ₹30 LPA (Admiral)",
                         ageToStart: "16.5-19 years (NDA) | 19-24 years (CDS)",
                         skills: ["Navigation", "Technical knowledge", "Leadership", "Physical fitness", "Maritime operations"],
                         jobOutlook: "Good - Maritime security importance",
@@ -1107,10 +1107,10 @@ export const CAREER_DATABASE = {
                         education: "B.Tech/B.E. (for technical) or Any degree with Physics & Maths",
                         entranceExams: ["NDA", "CDS", "AFCAT"],
                         topColleges: [
-                            { name: "Air Force Academy Hyderabad", website: "https://www.ugc.ac.in", rating: 3.8 },
-                            { name: "National Defence Academy", website: "https://www.ugc.ac.in", rating: 3.8 }
+                            { name: "Air Force Academy Hyderabad", website: "https://careerindianairforce.cdac.in", rating: 4.8 },
+                            { name: "National Defence Academy", website: "https://nda.nic.in", rating: 4.9 }
                         ],
-                        salaryRange: "₹56,100/month (Flying Officer) → ₹2.5 LPA (Marshal of IAF)",
+                        salaryRange: "₹6.7-12 LPA (Flying Officer + Flying Pay) → ₹30 LPA (Air Chief Marshal)",
                         ageToStart: "16.5-19 years (NDA) | 20-24 years (AFCAT)",
                         skills: ["Flying/Technical skills", "Quick decision-making", "Physical fitness", "Spatial awareness", "Leadership"],
                         jobOutlook: "Good - Modernization focus",

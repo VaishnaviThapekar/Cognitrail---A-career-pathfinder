@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Cloud, Download, Upload, ShieldCheck, CheckCircle2, RefreshCw, Database } from 'lucide-react';
 
-const CloudSyncModal = ({ darkMode, onClose }) => {
+const CloudSyncModal = ({ darkMode, onClose, onDataRestored }) => {
   const [syncStatus, setSyncStatus] = useState('Idle');
   const [lastSynced, setLastSynced] = useState(() => {
     try {
@@ -21,12 +21,29 @@ const CloudSyncModal = ({ darkMode, onClose }) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  const safeParseArray = (key) => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
   const handleExportBackup = () => {
     try {
       const backupData = {
-        savedCareers: JSON.parse(localStorage.getItem('cognitrail_saved_careers') || '[]'),
-        customExams: JSON.parse(localStorage.getItem('cognitrail_custom_exams') || '[]'),
-        userProgress: localStorage.getItem('cognitrail_user_progress') || null,
+        savedCareers: safeParseArray('cognitrail_saved_careers'),
+        customExams: safeParseArray('cognitrail_custom_exams'),
+        gamificationStats: (() => {
+          try {
+            return JSON.parse(localStorage.getItem('gamification_stats') || 'null');
+          } catch {
+            return null;
+          }
+        })(),
+        darkMode: localStorage.getItem('darkMode') === 'true',
+        language: localStorage.getItem('cognitrail_lang') || 'en',
         exportedAt: new Date().toISOString(),
         appVersion: '2026.1.0'
       };
@@ -50,18 +67,28 @@ const CloudSyncModal = ({ darkMode, onClose }) => {
   };
 
   const handleImportBackup = (e) => {
-    const file = e.target.files[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
         const parsed = JSON.parse(event.target.result);
-        if (parsed.savedCareers) {
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('Invalid backup object');
+        }
+        if (Array.isArray(parsed.savedCareers)) {
           localStorage.setItem('cognitrail_saved_careers', JSON.stringify(parsed.savedCareers));
         }
-        if (parsed.customExams) {
+        if (Array.isArray(parsed.customExams)) {
           localStorage.setItem('cognitrail_custom_exams', JSON.stringify(parsed.customExams));
+        }
+        if (parsed.gamificationStats && typeof parsed.gamificationStats === 'object') {
+          localStorage.setItem('gamification_stats', JSON.stringify(parsed.gamificationStats));
+        }
+        if (onDataRestored) {
+          onDataRestored(parsed);
         }
         const timeNow = new Date().toLocaleTimeString();
         setLastSynced(timeNow);
@@ -71,6 +98,8 @@ const CloudSyncModal = ({ darkMode, onClose }) => {
       } catch (err) {
         console.error(err);
         alert('⚠️ Invalid JSON backup file format.');
+      } finally {
+        inputEl.value = '';
       }
     };
     reader.readAsText(file);

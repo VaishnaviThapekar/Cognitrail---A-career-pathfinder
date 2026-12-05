@@ -21,12 +21,16 @@ const CollegeFinder = ({ onClose, darkMode }) => {
   const [showCompareModal, setShowCompareModal] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState('');
 
-  // Keyboard Escape key listener
+  // Keyboard Escape key listener (handles nested modals in strict LIFO order)
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (selectedCollege) {
+        if (showCompareModal) {
+          setShowCompareModal(false);
+        } else if (selectedCollege) {
           setSelectedCollege(null);
+        } else if (showPredictor) {
+          setShowPredictor(false);
         } else if (onClose) {
           onClose();
         }
@@ -34,7 +38,7 @@ const CollegeFinder = ({ onClose, darkMode }) => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, selectedCollege]);
+  }, [onClose, selectedCollege, showCompareModal, showPredictor]);
 
   // Robust verified list of top colleges
   const allCollegesList = useMemo(() => {
@@ -289,12 +293,14 @@ Official Website: ${college.website || 'Available on Admission Portal'}
 
 Verified by Cognitrail Career Pathfinder Directory`;
 
-    navigator.clipboard.writeText(summaryText).then(() => {
-      setCopiedNotice(`Copied summary for ${college.name}`);
-      setTimeout(() => setCopiedNotice(''), 3000);
-    }).catch(err => {
-      console.error('Failed to copy', err);
-    });
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(summaryText).then(() => {
+        setCopiedNotice(`Copied summary for ${college.name}`);
+        setTimeout(() => setCopiedNotice(''), 3000);
+      }).catch(err => {
+        console.error('Failed to copy', err);
+      });
+    }
   };
 
   return (
@@ -392,7 +398,7 @@ Verified by Cognitrail Career Pathfinder Directory`;
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                  className={`absolute right-4 top-1/2 -translate-y-1/2 ${darkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-[#051C3E]'}`}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -478,11 +484,47 @@ Verified by Cognitrail Career Pathfinder Directory`;
                 <option value="4.0">4.0+ ⭐ (Very Good)</option>
               </select>
             </div>
+            {/* Tier Filter */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
+                Institute Tier
+              </label>
+              <select
+                value={selectedTier}
+                onChange={(e) => setSelectedTier(e.target.value)}
+                className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold outline-none cursor-pointer ${
+                  darkMode ? 'bg-[#18181b] border-zinc-700 text-white' : 'bg-zinc-50 border-zinc-300 text-black'
+                }`}
+              >
+                <option value="">All Tiers</option>
+                <option value="Tier 1">Tier 1 (NIRF Top 50)</option>
+                <option value="Tier 2">Tier 2 (NIRF 51-200)</option>
+                <option value="Tier 3">Tier 3</option>
+              </select>
+            </div>
+
+            {/* Ownership Filter */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
+                Ownership
+              </label>
+              <select
+                value={selectedOwnership}
+                onChange={(e) => setSelectedOwnership(e.target.value)}
+                className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold outline-none cursor-pointer ${
+                  darkMode ? 'bg-[#18181b] border-zinc-700 text-white' : 'bg-zinc-50 border-zinc-300 text-black'
+                }`}
+              >
+                <option value="">All Ownerships</option>
+                <option value="Government">Government / Public</option>
+                <option value="Private">Private</option>
+              </select>
+            </div>
           </div>
 
           {/* Reset Filters Bar */}
           {(searchQuery || selectedState || selectedCity || selectedType || selectedRating || selectedTier || selectedOwnership) && (
-            <div className="mt-4 pt-4 border-t border-zinc-800/60 flex items-center justify-between">
+            <div className={`mt-4 pt-4 border-t flex items-center justify-between ${darkMode ? 'border-zinc-800/60' : 'border-zinc-200'}`}>
               <span className="text-xs font-semibold text-zinc-400">
                 Active filters applied
               </span>
@@ -530,8 +572,8 @@ Verified by Cognitrail Career Pathfinder Directory`;
                             NIRF #{college.nirf}
                           </span>
                         )}
-                        <div className="flex items-center gap-1 text-xs font-bold text-zinc-300">
-                          <Star className="w-3.5 h-3.5 fill-zinc-400 text-zinc-400" />
+                        <div className={`flex items-center gap-1 text-xs font-bold ${darkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                           <span>{college.rating || 4.5}</span>
                         </div>
                       </div>
@@ -571,7 +613,7 @@ Verified by Cognitrail Career Pathfinder Directory`;
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+                  <div className={`pt-3 border-t flex items-center justify-between gap-2 ${darkMode ? 'border-zinc-800/80' : 'border-zinc-200'}`}>
                     <button
                       type="button"
                       onClick={(e) => toggleCompare(college, e)}
@@ -807,7 +849,7 @@ Verified by Cognitrail Career Pathfinder Directory`;
                   className="px-4 py-2 rounded-xl text-xs font-black btn-interactive flex items-center gap-1.5 cursor-pointer bg-gradient-to-r from-[#003B73] via-[#0265A6] to-[#003B73] text-white shadow-md hover:brightness-110"
                 >
                   <span>Compare Now</span>
-                  <ChevronDown className="w-3.5 h-3.5 rotate-270" />
+                  <ChevronDown className="w-3.5 h-3.5 -rotate-90" />
                 </button>
               </div>
             </div>

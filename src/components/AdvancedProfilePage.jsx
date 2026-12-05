@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
     X, User, Mail, Calendar, MapPin, Briefcase, GraduationCap,
     Trophy, Target, BookOpen, Star, Edit2, Save, LogOut, Settings,
@@ -9,11 +9,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { useGamification } from '../contexts/GamificationContext';
 
 export default function AdvancedProfilePage({ darkMode, onClose }) {
-    const { user, signOut, updateProfile } = useAuth();
-    const { level, points, achievements } = useGamification();
+    const { user, signOut, updateProfile, deleteAccount } = useAuth();
+    const { level, points, achievements, stats } = useGamification();
 
     const [activeTab, setActiveTab] = useState('overview'); // overview, activity, settings
     const [isEditing, setIsEditing] = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
     const [editedProfile, setEditedProfile] = useState({
         name: user?.name || '',
         email: user?.email || '',
@@ -23,10 +24,42 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
         bio: user?.bio || '',
     });
 
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape' && onClose) onClose();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [onClose]);
+
+    const displayedSavedCareers = useMemo(() => {
+        if (Array.isArray(user?.savedCareers) && user.savedCareers.length > 0) {
+            return user.savedCareers;
+        }
+        try {
+            const localSaved = JSON.parse(localStorage.getItem('cognitrail_saved_careers') || '[]');
+            return Array.isArray(localSaved) ? localSaved : [];
+        } catch {
+            return [];
+        }
+    }, [user?.savedCareers]);
+
     if (!user) return null;
 
     const handleSaveProfile = () => {
         updateProfile(editedProfile);
+        setIsEditing(false);
+    };
+
+    const handleCancelEdit = () => {
+        setEditedProfile({
+            name: user?.name || '',
+            email: user?.email || '',
+            location: user?.location || '',
+            education: user?.education || '',
+            occupation: user?.occupation || '',
+            bio: user?.bio || '',
+        });
         setIsEditing(false);
     };
 
@@ -68,7 +101,7 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
                             <div className={`w-24 h-24 rounded-2xl flex items-center justify-center text-3xl font-black ${
                                 user.avatar?.color || 'bg-zinc-900 text-white border border-zinc-700'
                             }`}>
-                                {user.avatar?.initials || user.name.substring(0, 2).toUpperCase()}
+                                {user.avatar?.initials || (user.name || 'US').substring(0, 2).toUpperCase()}
                             </div>
 
                             {/* Level badge */}
@@ -161,7 +194,7 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
                                         Save
                                     </button>
                                     <button
-                                        onClick={() => setIsEditing(false)}
+                                        onClick={handleCancelEdit}
                                         className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border btn-interactive ${
                                             darkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white' : 'bg-zinc-100 border-zinc-200 text-zinc-700'
                                         }`}
@@ -172,7 +205,17 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
                             ) : (
                                 <>
                                     <button
-                                        onClick={() => setIsEditing(true)}
+                                        onClick={() => {
+                                            setEditedProfile({
+                                                name: user?.name || '',
+                                                email: user?.email || '',
+                                                location: user?.location || '',
+                                                education: user?.education || '',
+                                                occupation: user?.occupation || '',
+                                                bio: user?.bio || '',
+                                            });
+                                            setIsEditing(true);
+                                        }}
                                         className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all btn-interactive ${
                                             darkMode ? 'bg-zinc-900 border-zinc-800 text-white hover:bg-zinc-800' : 'bg-zinc-100 border-zinc-200 text-black hover:bg-zinc-200'
                                         }`}
@@ -281,23 +324,54 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
                                 </div>
                             </div>
 
-                            {/* Bio */}
+                            {/* Bio & Academic Metadata */}
                             <div>
                                 <h3 className="text-base font-bold mb-2">
                                     About Me
                                 </h3>
                                 {isEditing ? (
-                                    <textarea
-                                        value={editedProfile.bio}
-                                        onChange={(e) => setEditedProfile({ ...editedProfile, bio: e.target.value })}
-                                        placeholder="Tell us about yourself..."
-                                        rows={3}
-                                        className={`w-full px-4 py-2.5 rounded-xl border text-sm outline-none ${
-                                            darkMode
-                                                ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500'
-                                                : 'bg-zinc-50 border-zinc-300 text-black placeholder-zinc-400'
-                                        }`}
-                                    />
+                                    <div className="space-y-3">
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                            <input
+                                                type="text"
+                                                value={editedProfile.location}
+                                                onChange={(e) => setEditedProfile({ ...editedProfile, location: e.target.value })}
+                                                placeholder="Location (e.g. Pune, India)"
+                                                className={`px-3.5 py-2 rounded-xl border text-xs outline-none ${
+                                                    darkMode ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500' : 'bg-zinc-50 border-zinc-300 text-black placeholder-zinc-400'
+                                                }`}
+                                            />
+                                            <input
+                                                type="text"
+                                                value={editedProfile.education}
+                                                onChange={(e) => setEditedProfile({ ...editedProfile, education: e.target.value })}
+                                                placeholder="Education (e.g. Class 12 / B.Tech CSE)"
+                                                className={`px-3.5 py-2 rounded-xl border text-xs outline-none ${
+                                                    darkMode ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500' : 'bg-zinc-50 border-zinc-300 text-black placeholder-zinc-400'
+                                                }`}
+                                            />
+                                            <input
+                                                type="text"
+                                                value={editedProfile.occupation}
+                                                onChange={(e) => setEditedProfile({ ...editedProfile, occupation: e.target.value })}
+                                                placeholder="Track / Role (e.g. Student)"
+                                                className={`px-3.5 py-2 rounded-xl border text-xs outline-none ${
+                                                    darkMode ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500' : 'bg-zinc-50 border-zinc-300 text-black placeholder-zinc-400'
+                                                }`}
+                                            />
+                                        </div>
+                                        <textarea
+                                            value={editedProfile.bio}
+                                            onChange={(e) => setEditedProfile({ ...editedProfile, bio: e.target.value })}
+                                            placeholder="Tell us about yourself..."
+                                            rows={3}
+                                            className={`w-full px-4 py-2.5 rounded-xl border text-sm outline-none ${
+                                                darkMode
+                                                    ? 'bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500'
+                                                    : 'bg-zinc-50 border-zinc-300 text-black placeholder-zinc-400'
+                                            }`}
+                                        />
+                                    </div>
                                 ) : (
                                     <p className={`text-xs leading-relaxed ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
                                         {user.bio || 'No bio added yet. Click "Edit" to configure your professional profile.'}
@@ -316,7 +390,7 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
                                         </div>
                                         <div>
                                             <p className="text-xl font-bold font-mono">
-                                                {user.stats?.quizzesTaken || 0}
+                                                {Math.max(user.stats?.quizzesTaken || 0, stats?.quizzesTaken || 0)}
                                             </p>
                                             <p className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>Quizzes Completed</p>
                                         </div>
@@ -332,7 +406,7 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
                                         </div>
                                         <div>
                                             <p className="text-xl font-bold font-mono">
-                                                {user.stats?.careersExplored || 0}
+                                                {Math.max(user.stats?.careersExplored || 0, stats?.careersExplored || 0)}
                                             </p>
                                             <p className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>Careers Explored</p>
                                         </div>
@@ -348,9 +422,9 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
                                         </div>
                                         <div>
                                             <p className="text-xl font-bold font-mono">
-                                                {user.stats?.hoursLearned || 0}h
+                                                {Math.max(user.stats?.hoursLearned || 0, stats?.currentStreak || 0)}
                                             </p>
-                                            <p className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>Hours Invested</p>
+                                            <p className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>Active Streak Days</p>
                                         </div>
                                     </div>
                                 </div>
@@ -360,13 +434,13 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
                             <div>
                                 <h3 className="text-base font-bold mb-3 flex items-center gap-2">
                                     <Bookmark className="w-4 h-4 opacity-70" />
-                                    Saved Careers ({user.savedCareers?.length || 0})
+                                    Saved Careers ({displayedSavedCareers.length})
                                 </h3>
-                                {user.savedCareers && user.savedCareers.length > 0 ? (
+                                {displayedSavedCareers.length > 0 ? (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                        {user.savedCareers.slice(0, 4).map((career, idx) => (
+                                        {displayedSavedCareers.slice(0, 4).map((career, idx) => (
                                             <div
-                                                key={idx}
+                                                key={career.name || idx}
                                                 className={`p-3.5 rounded-xl border ${
                                                     darkMode ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
                                                 }`}
@@ -377,7 +451,7 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
                                                             {career.name}
                                                         </h4>
                                                         <p className={`text-[10px] font-mono ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                                                            Saved {new Date(career.savedAt).toLocaleDateString()}
+                                                            {career.savedAt ? `Saved ${new Date(career.savedAt).toLocaleDateString()}` : (career.domainName || 'Bookmarked Career')}
                                                         </p>
                                                     </div>
                                                     <Heart className="w-4 h-4 fill-current opacity-70" />
@@ -452,7 +526,12 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
                                                 </div>
                                             </div>
                                             <label className="relative inline-flex items-center cursor-pointer">
-                                                <input type="checkbox" className="sr-only peer" defaultChecked />
+                                                <input
+                                                    type="checkbox"
+                                                    className="sr-only peer"
+                                                    checked={user.preferences?.notifications !== false}
+                                                    onChange={(e) => updateProfile({ preferences: { notifications: e.target.checked } })}
+                                                />
                                                 <div className="w-9 h-5 bg-zinc-400 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-black dark:peer-checked:bg-white"></div>
                                             </label>
                                         </div>
@@ -469,28 +548,60 @@ export default function AdvancedProfilePage({ darkMode, onClose }) {
                                                     <p className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>Control who can see your portfolio</p>
                                                 </div>
                                             </div>
-                                            <select className={`px-2.5 py-1 text-xs rounded-lg border outline-none ${
-                                                darkMode ? 'bg-zinc-900 border-zinc-700 text-white' : 'bg-white border-zinc-300 text-black'
-                                            }`}>
-                                                <option>Public</option>
-                                                <option>Private</option>
+                                            <select
+                                                value={user.preferences?.visibility || 'Public'}
+                                                onChange={(e) => updateProfile({ preferences: { visibility: e.target.value } })}
+                                                className={`px-2.5 py-1 text-xs rounded-lg border outline-none ${
+                                                    darkMode ? 'bg-zinc-900 border-zinc-700 text-white' : 'bg-white border-zinc-300 text-black'
+                                                }`}
+                                            >
+                                                <option value="Public">Public</option>
+                                                <option value="Private">Private</option>
                                             </select>
                                         </div>
                                     </div>
 
-                                    <button className={`w-full p-4 rounded-xl border flex items-center justify-between transition-all btn-interactive ${
-                                        darkMode
-                                            ? 'bg-red-500/10 border-red-500/30 text-red-400 hover:bg-red-500/20'
-                                            : 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100'
-                                    }`}>
-                                        <div className="flex items-center gap-3">
-                                            <Trash2 className="w-4 h-4" />
-                                            <div className="text-left">
-                                                <p className="font-bold text-xs">Delete Account</p>
-                                                <p className="text-[11px] opacity-70">Permanently delete account and all saved quiz paths</p>
+                                    {!confirmDelete ? (
+                                        <button
+                                            onClick={() => setConfirmDelete(true)}
+                                            className={`w-full p-4 rounded-xl border flex items-center justify-between transition-all btn-interactive ${
+                                                darkMode
+                                                    ? 'bg-red-500/10 border-red-500/30 text-red-400 hover:bg-red-500/20'
+                                                    : 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100'
+                                            }`}
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <Trash2 className="w-4 h-4" />
+                                                <div className="text-left">
+                                                    <p className="font-bold text-xs">Delete Account</p>
+                                                    <p className="text-[11px] opacity-70">Permanently delete account and all saved quiz paths</p>
+                                                </div>
+                                            </div>
+                                        </button>
+                                    ) : (
+                                        <div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                                            darkMode ? 'bg-red-500/15 border-red-500/40 text-red-300' : 'bg-red-50 border-red-300 text-red-800'
+                                        }`}>
+                                            <p className="text-xs font-bold">Are you sure? This permanently removes your local profile.</p>
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    onClick={() => setConfirmDelete(false)}
+                                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${darkMode ? 'bg-zinc-900 border-zinc-700 text-zinc-300' : 'bg-white border-zinc-300 text-zinc-700'}`}
+                                                >
+                                                    Cancel
+                                                </button>
+                                                <button
+                                                    onClick={() => {
+                                                        deleteAccount?.();
+                                                        onClose();
+                                                    }}
+                                                    className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white hover:bg-red-700"
+                                                >
+                                                    Confirm Delete
+                                                </button>
                                             </div>
                                         </div>
-                                    </button>
+                                    )}
                                 </div>
                             </div>
                         </div>

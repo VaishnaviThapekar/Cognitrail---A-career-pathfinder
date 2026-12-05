@@ -90,7 +90,32 @@ export default function ScholarshipFinderModal({ onClose, darkMode }) {
   const { awardPoints } = useGamification();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [savedScholarships, setSavedScholarships] = useState([]);
+  const [savedScholarships, setSavedScholarships] = useState(() => {
+    try {
+      const saved = localStorage.getItem('cognitrail_saved_scholarships');
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+  const [rewardedIds, setRewardedIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('cognitrail_rewarded_scholarships');
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cognitrail_saved_scholarships', JSON.stringify(savedScholarships));
+    } catch {
+      // ignore storage errors
+    }
+  }, [savedScholarships]);
 
   // Keyboard Escape key listener
   useEffect(() => {
@@ -121,8 +146,17 @@ export default function ScholarshipFinderModal({ onClose, darkMode }) {
       setSavedScholarships(savedScholarships.filter(s => s !== id));
     } else {
       setSavedScholarships([...savedScholarships, id]);
-      if (awardPoints) {
-        awardPoints(25, 'Saved Scholarship to Tracker');
+      if (!rewardedIds.includes(id)) {
+        const nextRewarded = [...rewardedIds, id];
+        setRewardedIds(nextRewarded);
+        try {
+          localStorage.setItem('cognitrail_rewarded_scholarships', JSON.stringify(nextRewarded));
+        } catch {
+          // ignore
+        }
+        if (awardPoints) {
+          awardPoints(25);
+        }
       }
     }
   };
@@ -130,7 +164,7 @@ export default function ScholarshipFinderModal({ onClose, darkMode }) {
   const handleApplyClick = (scholarship) => {
     window.open(scholarship.officialUrl, '_blank', 'noopener,noreferrer');
     if (awardPoints) {
-      awardPoints(15, 'Explored Official Scholarship Application Portal');
+      awardPoints(15);
     }
   };
 

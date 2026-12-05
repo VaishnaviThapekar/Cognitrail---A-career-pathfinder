@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Award, CheckCircle2, FileText, Download, Sparkles, AlertCircle, BarChart2, ShieldCheck, ChevronRight } from 'lucide-react';
 
 const SAMPLE_RESUMES = [
@@ -17,8 +17,9 @@ const ReadinessScorecardModal = ({ darkMode, onClose, initialRole }) => {
   const [hasMockInterviews, setHasMockInterviews] = useState(true);
   const [hasGithubPortfolio, setHasGithubPortfolio] = useState(true);
   const [downloadSuccess, setDownloadSuccess] = useState('');
+  const downloadTimerRef = useRef(null);
 
-  // Keyboard Escape key listener
+  // Keyboard Escape key listener & timer cleanup
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && onClose) {
@@ -26,11 +27,14 @@ const ReadinessScorecardModal = ({ darkMode, onClose, initialRole }) => {
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (downloadTimerRef.current) clearTimeout(downloadTimerRef.current);
+    };
   }, [onClose]);
 
   // Calculate dynamic readiness score
-  let baseScore = 40;
+  let baseScore = 30;
   if (degreeLevel === 'bachelor_done') baseScore += 20;
   if (degreeLevel === 'masters') baseScore += 25;
   if (degreeLevel === 'bachelor_progress') baseScore += 15;
@@ -69,7 +73,8 @@ const ReadinessScorecardModal = ({ darkMode, onClose, initialRole }) => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     setDownloadSuccess(`Downloaded sample resume template for ${resume.role}`);
-    setTimeout(() => setDownloadSuccess(''), 4000);
+    if (downloadTimerRef.current) clearTimeout(downloadTimerRef.current);
+    downloadTimerRef.current = setTimeout(() => setDownloadSuccess(''), 4000);
   };
 
   return (
@@ -159,6 +164,9 @@ const ReadinessScorecardModal = ({ darkMode, onClose, initialRole }) => {
                       darkMode ? 'bg-[#0A1E3F] border-[#003B73] text-white' : 'bg-white border-[#BACDDF] text-[#051C3E]'
                     }`}
                   >
+                    {initialRole && !SAMPLE_RESUMES.some(r => r.role === initialRole) && (
+                      <option value={initialRole}>{initialRole}</option>
+                    )}
                     {SAMPLE_RESUMES.map(r => (
                       <option key={r.role} value={r.role}>{r.role}</option>
                     ))}
@@ -202,6 +210,7 @@ const ReadinessScorecardModal = ({ darkMode, onClose, initialRole }) => {
                       darkMode ? 'bg-[#0A1E3F] border-[#003B73] text-white' : 'bg-white border-[#BACDDF] text-[#051C3E]'
                     }`}
                   >
+                    <option value="0">0 Projects</option>
                     <option value="1">1 Project</option>
                     <option value="2">2 Projects</option>
                     <option value="3">3+ Projects</option>

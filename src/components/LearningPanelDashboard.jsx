@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Target, CheckCircle2, Circle, Trophy, BookOpen, GraduationCap,
   DollarSign, Calendar, TrendingUp, Sparkles, ExternalLink, Download,
@@ -177,6 +177,13 @@ export default function LearningPanelDashboard({
   const [goalSearch, setGoalSearch] = useState('');
   const [activeTab, setActiveTab] = useState('pathway'); // 'pathway', 'skills', 'academic', 'courses', 'interview'
   const [calendarSynced, setCalendarSynced] = useState(false);
+  const calendarTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (calendarTimerRef.current) clearTimeout(calendarTimerRef.current);
+    };
+  }, []);
 
   // Persist activeGoal to localStorage for this specific user
   useEffect(() => {
@@ -189,63 +196,54 @@ export default function LearningPanelDashboard({
     }
   }, [activeGoal, goalStorageKey]);
 
-  // Skill checklist state persisted per career & user
-  const storageKey = `cognitrail_${userPrefix}skills_progress_${(activeGoal.name || 'default').replace(/\s+/g, '_')}`;
-  
-  const [completedSkills, setCompletedSkills] = useState(() => {
+  const getCareerKeys = (careerObj) => {
+    const slug = (careerObj?.name || 'default').replace(/\s+/g, '_');
+    return {
+      skillsKey: `cognitrail_${userPrefix}learning_skills_${slug}`,
+      milestonesKey: `cognitrail_${userPrefix}milestones_progress_${slug}`
+    };
+  };
+
+  // Skill checklist & milestone state persisted per career & user (separate key prefix from SkillsGapAnalyzer)
+  const { skillsKey: storageKey, milestonesKey: milestoneStorageKey } = getCareerKeys(activeGoal);
+
+  const readStoredArray = (key) => {
     try {
-      const stored = localStorage.getItem(storageKey);
-      return stored ? JSON.parse(stored) : [];
+      const stored = localStorage.getItem(key);
+      const parsed = stored ? JSON.parse(stored) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
-    }
-  });
-
-  // Milestone tasks completion state per career & user
-  const milestoneStorageKey = `cognitrail_${userPrefix}milestones_progress_${(activeGoal.name || 'default').replace(/\s+/g, '_')}`;
-  const [completedTasks, setCompletedTasks] = useState(() => {
-    try {
-      const stored = localStorage.getItem(milestoneStorageKey);
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  // Save skill checklist to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(completedSkills));
-    } catch (e) {
-      console.warn('Could not save skills progress', e);
-    }
-  }, [completedSkills, storageKey]);
-
-  // Save milestone checklist to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(milestoneStorageKey, JSON.stringify(completedTasks));
-    } catch (e) {
-      console.warn('Could not save milestone progress', e);
-    }
-  }, [completedTasks, milestoneStorageKey]);
-
-  // Toggle skill check
-  const toggleSkill = (skillName) => {
-    if (completedSkills.includes(skillName)) {
-      setCompletedSkills(completedSkills.filter(s => s !== skillName));
-    } else {
-      setCompletedSkills([...completedSkills, skillName]);
     }
   };
 
-  // Toggle task check
+  const [completedSkills, setCompletedSkills] = useState(() => readStoredArray(storageKey));
+  const [completedTasks, setCompletedTasks] = useState(() => readStoredArray(milestoneStorageKey));
+
+  // Toggle skill check and persist atomically to the current career key
+  const toggleSkill = (skillName) => {
+    setCompletedSkills(prev => {
+      const next = prev.includes(skillName) ? prev.filter(s => s !== skillName) : [...prev, skillName];
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch (e) {
+        console.warn('Could not save skills progress', e);
+      }
+      return next;
+    });
+  };
+
+  // Toggle task check and persist atomically to the current career key
   const toggleTask = (taskDesc) => {
-    if (completedTasks.includes(taskDesc)) {
-      setCompletedTasks(completedTasks.filter(t => t !== taskDesc));
-    } else {
-      setCompletedTasks([...completedTasks, taskDesc]);
-    }
+    setCompletedTasks(prev => {
+      const next = prev.includes(taskDesc) ? prev.filter(t => t !== taskDesc) : [...prev, taskDesc];
+      try {
+        localStorage.setItem(milestoneStorageKey, JSON.stringify(next));
+      } catch (e) {
+        console.warn('Could not save milestone progress', e);
+      }
+      return next;
+    });
   };
 
   // Calculate skills list for active goal
@@ -366,8 +364,12 @@ export default function LearningPanelDashboard({
   }, [allDatabaseCareers, goalSearch]);
 
   const handleSelectNewGoal = (c) => {
+    const { skillsKey, milestonesKey } = getCareerKeys(c);
     setActiveGoal(c);
+    setCompletedSkills(readStoredArray(skillsKey));
+    setCompletedTasks(readStoredArray(milestonesKey));
     try {
+      localStorage.setItem(goalStorageKey, JSON.stringify(c));
       localStorage.setItem('cognitrail_active_target_career', JSON.stringify(c));
     } catch (e) {
       console.warn('Could not save goal', e);
@@ -426,7 +428,7 @@ export default function LearningPanelDashboard({
         }`}>
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 p-2 rounded-xl text-zinc-400 hover:text-white"
+            className={`absolute top-5 right-5 p-2 rounded-xl transition-colors ${darkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-[#051C3E]'}`}
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -786,7 +788,10 @@ export default function LearningPanelDashboard({
                 </div>
                 {onOpenSkills && (
                   <button
-                    onClick={onOpenSkills}
+                    onClick={() => {
+                      onClose?.();
+                      onOpenSkills();
+                    }}
                     className="px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#003B73] to-[#0265A6] text-white shadow-sm flex items-center gap-1.5"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -855,7 +860,8 @@ export default function LearningPanelDashboard({
                       onClick={() => {
                         downloadCalendarICS(activeGoal);
                         setCalendarSynced(true);
-                        setTimeout(() => setCalendarSynced(false), 2500);
+                        if (calendarTimerRef.current) clearTimeout(calendarTimerRef.current);
+                        calendarTimerRef.current = setTimeout(() => setCalendarSynced(false), 2500);
                       }}
                       className="text-xs font-bold text-[#0265A6] hover:underline flex items-center gap-1 cursor-pointer"
                     >
@@ -864,7 +870,10 @@ export default function LearningPanelDashboard({
                     </button>
                     {onOpenExams && (
                       <button
-                        onClick={onOpenExams}
+                        onClick={() => {
+                          onClose?.();
+                          onOpenExams();
+                        }}
                         className="text-xs font-bold text-[#0265A6] hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <Calendar className="w-3.5 h-3.5" />
@@ -873,7 +882,10 @@ export default function LearningPanelDashboard({
                     )}
                     {onOpenPredictor && (
                       <button
-                        onClick={onOpenPredictor}
+                        onClick={() => {
+                          onClose?.();
+                          onOpenPredictor();
+                        }}
                         className="text-xs font-bold text-[#0265A6] hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <BarChart2 className="w-3.5 h-3.5" />
@@ -1027,7 +1039,10 @@ export default function LearningPanelDashboard({
                 <div className="grid sm:grid-cols-2 gap-3">
                   {onOpenMockInterview && (
                     <button
-                      onClick={onOpenMockInterview}
+                      onClick={() => {
+                        onClose?.();
+                        onOpenMockInterview();
+                      }}
                       className={`p-4 rounded-2xl border text-left btn-interactive flex items-center justify-between ${
                         darkMode ? 'bg-[#071326] border-[#003B73] text-white hover:border-[#0265A6]' : 'bg-white border-[#BACDDF] text-[#051C3E] hover:border-[#0265A6]'
                       }`}
@@ -1047,7 +1062,10 @@ export default function LearningPanelDashboard({
 
                   {onOpenMentors && (
                     <button
-                      onClick={onOpenMentors}
+                      onClick={() => {
+                        onClose?.();
+                        onOpenMentors();
+                      }}
                       className={`p-4 rounded-2xl border text-left btn-interactive flex items-center justify-between ${
                         darkMode ? 'bg-[#071326] border-[#003B73] text-white hover:border-[#0265A6]' : 'bg-white border-[#BACDDF] text-[#051C3E] hover:border-[#0265A6]'
                       }`}
@@ -1067,7 +1085,10 @@ export default function LearningPanelDashboard({
 
                   {onOpenAdvisor && (
                     <button
-                      onClick={onOpenAdvisor}
+                      onClick={() => {
+                        onClose?.();
+                        onOpenAdvisor();
+                      }}
                       className="p-4 rounded-2xl border text-left btn-interactive flex items-center justify-between bg-gradient-to-r from-[#003B73] to-[#0265A6] text-white shadow-md"
                     >
                       <div className="flex items-center gap-3">
@@ -1133,7 +1154,7 @@ export default function LearningPanelDashboard({
               </h3>
               <button
                 onClick={() => setShowGoalPicker(false)}
-                className="p-1.5 rounded-xl text-zinc-400 hover:text-white"
+                className={`p-1.5 rounded-xl transition-colors ${darkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-[#051C3E]'}`}
               >
                 <X className="w-5 h-5" />
               </button>

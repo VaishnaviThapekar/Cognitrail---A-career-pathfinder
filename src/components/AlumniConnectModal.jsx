@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X, Search, UserCheck, Briefcase, GraduationCap, Calendar, Clock,
   CheckCircle2, Sparkles, Star, MessageSquare, ExternalLink, Filter, ShieldCheck
@@ -101,12 +101,15 @@ export default function AlumniConnectModal({ onClose, darkMode }) {
   const [selectedDate, setSelectedDate] = useState('2026-09-20');
   const [selectedTime, setSelectedTime] = useState('18:00');
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const bookingTimerRef = useRef(null);
 
-  // Keyboard Escape listener
+  // Keyboard Escape listener & timer cleanup
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         if (selectedMentor) {
+          if (bookingTimerRef.current) clearTimeout(bookingTimerRef.current);
+          setBookingSuccess(false);
           setSelectedMentor(null);
         } else if (onClose) {
           onClose();
@@ -114,8 +117,16 @@ export default function AlumniConnectModal({ onClose, darkMode }) {
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [onClose, selectedMentor]);
+
+  useEffect(() => {
+    return () => {
+      if (bookingTimerRef.current) clearTimeout(bookingTimerRef.current);
+    };
+  }, []);
 
   const domains = ['All', 'Software & AI', 'Medicine & Health', 'Management & Finance', 'Law & Policy', 'Design & Product'];
 
@@ -133,9 +144,10 @@ export default function AlumniConnectModal({ onClose, darkMode }) {
   const handleConfirmBooking = () => {
     setBookingSuccess(true);
     if (awardPoints) {
-      awardPoints(50, 'Booked 1-on-1 Alumni Mentorship Session');
+      awardPoints(50);
     }
-    setTimeout(() => {
+    if (bookingTimerRef.current) clearTimeout(bookingTimerRef.current);
+    bookingTimerRef.current = setTimeout(() => {
       setBookingSuccess(false);
       setSelectedMentor(null);
     }, 2200);
@@ -313,11 +325,11 @@ export default function AlumniConnectModal({ onClose, darkMode }) {
                 <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center mb-4 border border-emerald-500/30">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
-                <h3 className="text-xl font-black text-emerald-400">Mentorship Session Confirmed!</h3>
-                <p className="text-xs text-zinc-300 mt-2">
+                <h3 className={`text-xl font-black ${darkMode ? 'text-emerald-400' : 'text-emerald-600'}`}>Mentorship Session Confirmed!</h3>
+                <p className={`text-xs mt-2 ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>
                   Calendar invite and Google Meet link sent for <strong>{selectedDate} at {selectedTime}</strong> with <strong>{selectedMentor.name}</strong>.
                 </p>
-                <div className="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-bold">
+                <div className={`mt-4 p-3 rounded-xl border text-xs font-bold ${darkMode ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300' : 'bg-emerald-50 border-emerald-200 text-emerald-700'}`}>
                   🎉 +50 Career XP Awarded!
                 </div>
               </div>
@@ -332,10 +344,13 @@ export default function AlumniConnectModal({ onClose, darkMode }) {
                     />
                     <div>
                       <h3 className="text-base font-bold text-[#0265A6] dark:text-[#6096BA]">{selectedMentor.name}</h3>
-                      <p className="text-xs text-zinc-400">{selectedMentor.role} @ {selectedMentor.company}</p>
+                      <p className={`text-xs ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>{selectedMentor.role} @ {selectedMentor.company}</p>
                     </div>
                   </div>
-                  <button onClick={() => setSelectedMentor(null)} className="p-2 text-zinc-400 hover:text-white">
+                  <button
+                    onClick={() => setSelectedMentor(null)}
+                    className={`p-2 transition-colors ${darkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-[#051C3E]'}`}
+                  >
                     <X className="w-5 h-5" />
                   </button>
                 </div>

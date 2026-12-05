@@ -22,10 +22,14 @@ const CareerChatbot = ({ darkMode, onClose }) => {
     const [messages, setMessages] = useState(() => {
         try {
             const saved = localStorage.getItem(STORAGE_KEY);
-            return saved ? JSON.parse(saved) : [defaultWelcome];
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            }
         } catch {
-            return [defaultWelcome];
+            // fallback to default
         }
+        return [defaultWelcome];
     });
 
     const [input, setInput] = useState('');
@@ -156,6 +160,23 @@ const CareerChatbot = ({ darkMode, onClose }) => {
     };
 
     const handleSuggestionClick = (suggestion) => {
+        if (suggestion === 'Take Career Quiz' && window.openQuiz) {
+            onClose?.();
+            window.openQuiz();
+            return;
+        }
+        if (suggestion === 'Explore Roadmaps' || suggestion === 'View Career Roadmaps') {
+            if (window.openRoadmap) {
+                onClose?.();
+                window.openRoadmap();
+                return;
+            }
+        }
+        if (suggestion === 'Analyze Skills Gap' && window.openSkillGap) {
+            onClose?.();
+            window.openSkillGap();
+            return;
+        }
         handleSend(suggestion);
     };
 

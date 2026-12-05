@@ -90,7 +90,8 @@ const ExamCountdownTracker = ({ darkMode, onClose, initialStream }) => {
   const [customExams, setCustomExams] = useState(() => {
     try {
       const saved = localStorage.getItem('cognitrail_custom_exams');
-      return saved ? JSON.parse(saved) : [];
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
@@ -118,13 +119,25 @@ const ExamCountdownTracker = ({ darkMode, onClose, initialStream }) => {
   // Keyboard Escape key listener
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && onClose) {
-        onClose();
+      if (e.key === 'Escape') {
+        if (showAddForm) {
+          setShowAddForm(false);
+        } else if (onClose) {
+          onClose();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, showAddForm]);
+
+  const sanitizeOfficialUrl = (rawUrl) => {
+    const trimmed = (rawUrl || '').trim();
+    if (!trimmed) return '';
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) return '';
+    return `https://${trimmed}`;
+  };
 
   const handleAddExam = (e) => {
     e.preventDefault();
@@ -144,6 +157,7 @@ const ExamCountdownTracker = ({ darkMode, onClose, initialStream }) => {
     const examToAdd = {
       id: `custom_${Date.now()}`,
       ...newExam,
+      officialUrl: sanitizeOfficialUrl(newExam.officialUrl),
       domain: domainMap[newExam.stream] || 'General Stream',
       phase: 'Student Target Exam',
       status: 'Custom',
@@ -232,7 +246,7 @@ const ExamCountdownTracker = ({ darkMode, onClose, initialStream }) => {
           {/* Stream Filters */}
           <div className="p-6 border-b border-[#003B73]/40 dark:border-[#003B73]/60 flex items-center gap-2 overflow-x-auto no-scrollbar">
             {[
-              { id: 'all', label: 'All Exams (6)', icon: '🌐' },
+              { id: 'all', label: `All Exams (${allExams.length})`, icon: '🌐' },
               { id: 'engineering', label: 'Engineering & AI', icon: '💻' },
               { id: 'medical', label: 'Medical & Healthcare', icon: '🔬' },
               { id: 'management', label: 'Management & MBA', icon: '💼' },
@@ -330,15 +344,19 @@ const ExamCountdownTracker = ({ darkMode, onClose, initialStream }) => {
                     <span>Exam: {exam.examDate}</span>
                   </div>
 
-                  <a
-                    href={exam.officialUrl || '#'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3.5 py-1.5 rounded-xl font-bold text-[11px] btn-interactive flex items-center gap-1 bg-gradient-to-r from-[#003B73] to-[#0265A6] text-white shadow-sm hover:brightness-110"
-                  >
-                    <span>Official Portal</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
+                  {sanitizeOfficialUrl(exam.officialUrl) ? (
+                    <a
+                      href={sanitizeOfficialUrl(exam.officialUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3.5 py-1.5 rounded-xl font-bold text-[11px] btn-interactive flex items-center gap-1 bg-gradient-to-r from-[#003B73] to-[#0265A6] text-white shadow-sm hover:brightness-110"
+                    >
+                      <span>Official Portal</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <span className="text-[11px] text-zinc-400 italic">Custom Tracker</span>
+                  )}
                 </div>
               </div>
             ))}
@@ -367,7 +385,7 @@ const ExamCountdownTracker = ({ darkMode, onClose, initialStream }) => {
 
       {/* Add Custom Exam Modal */}
       {showAddForm && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div className={`w-full max-w-lg rounded-3xl border p-6 shadow-2xl ${
             darkMode ? 'bg-[#0A1E3F] border-[#003B73] text-white' : 'bg-white border-[#BACDDF] text-[#051C3E]'
           }`}>
@@ -378,7 +396,7 @@ const ExamCountdownTracker = ({ darkMode, onClose, initialStream }) => {
               </h3>
               <button
                 onClick={() => setShowAddForm(false)}
-                className="p-1.5 rounded-xl hover:bg-[#003B73]/50 text-zinc-400 hover:text-white"
+                className={`p-1.5 rounded-xl transition-colors ${darkMode ? 'hover:bg-[#003B73]/50 text-zinc-400 hover:text-white' : 'hover:bg-[#EBF3FA] text-zinc-500 hover:text-[#051C3E]'}`}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -461,7 +479,7 @@ const ExamCountdownTracker = ({ darkMode, onClose, initialStream }) => {
                 <button
                   type="button"
                   onClick={() => setShowAddForm(false)}
-                  className="px-4 py-2.5 rounded-xl text-zinc-400 hover:text-white"
+                  className={`px-4 py-2.5 rounded-xl transition-colors ${darkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-600 hover:text-[#051C3E]'}`}
                 >
                   Cancel
                 </button>

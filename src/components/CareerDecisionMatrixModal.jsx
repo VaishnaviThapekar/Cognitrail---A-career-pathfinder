@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { X, GitCompare, Sparkles, TrendingUp, DollarSign, Clock, ShieldCheck, CheckCircle2, ArrowRight, Award, Zap, HelpCircle } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -135,6 +135,14 @@ const PRESET_COMPARISONS = [
 
 export default function CareerDecisionMatrixModal({ onClose, darkMode }) {
   const { t } = useLanguage();
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && onClose) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
   const [selectedPreset, setSelectedPreset] = useState('cs_vs_bca');
   const [userPriority, setUserPriority] = useState('salary'); // 'salary', 'cost', 'fastJob', 'balance'
 
@@ -272,48 +280,48 @@ export default function CareerDecisionMatrixModal({ onClose, darkMode }) {
                   Route A
                 </span>
                 {verdict.name === optionA.name && (
-                  <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                  <span className={`text-xs font-bold flex items-center gap-1 ${darkMode ? 'text-emerald-400' : 'text-emerald-600'}`}>
                     <CheckCircle2 className="w-4 h-4" /> Recommended
                   </span>
                 )}
               </div>
 
               <h3 className="text-xl font-black mb-2 leading-tight">{optionA.name}</h3>
-              <p className="text-xs font-bold text-zinc-400 mb-6">{optionA.degrees} • {optionA.duration}</p>
+              <p className={`text-xs font-bold mb-6 ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>{optionA.degrees} • {optionA.duration}</p>
 
               {/* Metrics Bars */}
               <div className="space-y-4 text-xs font-semibold mb-6">
                 <div>
                   <div className="flex justify-between mb-1">
-                    <span className="text-zinc-400">Total Tuition Cost</span>
+                    <span className={darkMode ? 'text-zinc-400' : 'text-zinc-600'}>Total Tuition Cost</span>
                     <span className="font-bold text-[#0265A6]">{optionA.tuitionCost}</span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
+                  <div className={`w-full h-2 rounded-full overflow-hidden ${darkMode ? 'bg-zinc-800' : 'bg-[#BACDDF]/60'}`}>
                     <div className="h-full bg-gradient-to-r from-[#003B73] to-[#0265A6]" style={{ width: `${Math.min(100, (optionA.costNum / 30) * 100)}%` }}></div>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between mb-1">
-                    <span className="text-zinc-400">Est. 5-Year Salary</span>
+                    <span className={darkMode ? 'text-zinc-400' : 'text-zinc-600'}>Est. 5-Year Salary</span>
                     <span className="font-bold text-emerald-500">{optionA.startingSalary}</span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
+                  <div className={`w-full h-2 rounded-full overflow-hidden ${darkMode ? 'bg-zinc-800' : 'bg-[#BACDDF]/60'}`}>
                     <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ width: `${Math.min(100, (optionA.salaryNum / 35) * 100)}%` }}></div>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between mb-1">
-                    <span className="text-zinc-400">Financial Break-Even</span>
-                    <span className="font-bold text-blue-400">{optionA.breakEvenYears} Years</span>
+                    <span className={darkMode ? 'text-zinc-400' : 'text-zinc-600'}>Financial Break-Even</span>
+                    <span className="font-bold text-[#0265A6]">{optionA.breakEvenYears} Years</span>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between mb-1">
-                    <span className="text-zinc-400">2026-2030 Growth Index</span>
-                    <span className="font-bold text-purple-400">{optionA.growthIndex}%</span>
+                    <span className={darkMode ? 'text-zinc-400' : 'text-zinc-600'}>2026-2030 Growth Index</span>
+                    <span className="font-bold text-purple-500">{optionA.growthIndex}%</span>
                   </div>
                 </div>
               </div>
@@ -323,7 +331,9 @@ export default function CareerDecisionMatrixModal({ onClose, darkMode }) {
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#0265A6] mb-2">Core Skillsets:</div>
                 <div className="flex flex-wrap gap-1.5">
                   {optionA.skills.map(s => (
-                    <span key={s} className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#003B73]/30 border border-[#003B73] text-[#6096BA]">
+                    <span key={s} className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${
+                      darkMode ? 'bg-[#003B73]/30 border-[#003B73] text-[#6096BA]' : 'bg-[#EBF3FA] border-[#BACDDF] text-[#0265A6]'
+                    }`}>
                       {s}
                     </span>
                   ))}
@@ -342,48 +352,48 @@ export default function CareerDecisionMatrixModal({ onClose, darkMode }) {
                   Route B
                 </span>
                 {verdict.name === optionB.name && (
-                  <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                  <span className={`text-xs font-bold flex items-center gap-1 ${darkMode ? 'text-emerald-400' : 'text-emerald-600'}`}>
                     <CheckCircle2 className="w-4 h-4" /> Recommended
                   </span>
                 )}
               </div>
 
               <h3 className="text-xl font-black mb-2 leading-tight">{optionB.name}</h3>
-              <p className="text-xs font-bold text-zinc-400 mb-6">{optionB.degrees} • {optionB.duration}</p>
+              <p className={`text-xs font-bold mb-6 ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>{optionB.degrees} • {optionB.duration}</p>
 
               {/* Metrics Bars */}
               <div className="space-y-4 text-xs font-semibold mb-6">
                 <div>
                   <div className="flex justify-between mb-1">
-                    <span className="text-zinc-400">Total Tuition Cost</span>
+                    <span className={darkMode ? 'text-zinc-400' : 'text-zinc-600'}>Total Tuition Cost</span>
                     <span className="font-bold text-[#0265A6]">{optionB.tuitionCost}</span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
+                  <div className={`w-full h-2 rounded-full overflow-hidden ${darkMode ? 'bg-zinc-800' : 'bg-[#BACDDF]/60'}`}>
                     <div className="h-full bg-gradient-to-r from-[#003B73] to-[#0265A6]" style={{ width: `${Math.min(100, (optionB.costNum / 30) * 100)}%` }}></div>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between mb-1">
-                    <span className="text-zinc-400">Est. 5-Year Salary</span>
+                    <span className={darkMode ? 'text-zinc-400' : 'text-zinc-600'}>Est. 5-Year Salary</span>
                     <span className="font-bold text-emerald-500">{optionB.startingSalary}</span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
+                  <div className={`w-full h-2 rounded-full overflow-hidden ${darkMode ? 'bg-zinc-800' : 'bg-[#BACDDF]/60'}`}>
                     <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ width: `${Math.min(100, (optionB.salaryNum / 35) * 100)}%` }}></div>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between mb-1">
-                    <span className="text-zinc-400">Financial Break-Even</span>
-                    <span className="font-bold text-blue-400">{optionB.breakEvenYears} Years</span>
+                    <span className={darkMode ? 'text-zinc-400' : 'text-zinc-600'}>Financial Break-Even</span>
+                    <span className="font-bold text-[#0265A6]">{optionB.breakEvenYears} Years</span>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between mb-1">
-                    <span className="text-zinc-400">2026-2030 Growth Index</span>
-                    <span className="font-bold text-purple-400">{optionB.growthIndex}%</span>
+                    <span className={darkMode ? 'text-zinc-400' : 'text-zinc-600'}>2026-2030 Growth Index</span>
+                    <span className="font-bold text-purple-500">{optionB.growthIndex}%</span>
                   </div>
                 </div>
               </div>
@@ -393,7 +403,9 @@ export default function CareerDecisionMatrixModal({ onClose, darkMode }) {
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#0265A6] mb-2">Core Skillsets:</div>
                 <div className="flex flex-wrap gap-1.5">
                   {optionB.skills.map(s => (
-                    <span key={s} className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#003B73]/30 border border-[#003B73] text-[#6096BA]">
+                    <span key={s} className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${
+                      darkMode ? 'bg-[#003B73]/30 border-[#003B73] text-[#6096BA]' : 'bg-[#EBF3FA] border-[#BACDDF] text-[#0265A6]'
+                    }`}>
                       {s}
                     </span>
                   ))}

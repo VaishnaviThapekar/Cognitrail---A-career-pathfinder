@@ -144,7 +144,7 @@ const AIMockInterviewModal = ({ darkMode, onClose }) => {
         </div>
 
         {/* Stream Selector */}
-        <div className="p-4 border-b border-[#003B73]/40 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className={`p-4 border-b flex items-center gap-2 overflow-x-auto no-scrollbar ${darkMode ? 'border-[#003B73]/40' : 'border-[#BACDDF]'}`}>
           {[
             { id: 'engineering', label: 'Engineering & AI', icon: '💻' },
             { id: 'medical', label: 'Medical & Health', icon: '🔬' },
@@ -248,7 +248,7 @@ const AIMockInterviewModal = ({ darkMode, onClose }) => {
           <div className={`p-5 rounded-2xl border text-center ${
             darkMode ? 'bg-[#0A1E3F]/60 border-[#003B73]' : 'bg-[#EBF3FA] border-[#BACDDF]'
           }`}>
-            <span className="text-xs font-bold block mb-3 text-zinc-400">
+            <span className={`text-xs font-bold block mb-3 ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
               Rate your confidence level on this question:
             </span>
             <div className="flex justify-center gap-3">

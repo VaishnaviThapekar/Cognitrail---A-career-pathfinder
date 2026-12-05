@@ -158,9 +158,16 @@ export const EXTRA_COLLEGES = {
                 colleges: [
                     {
                         id: 60,
-                        name: "IIIT Delhi (campus presence)",
-                        type: "Engineering",
-                        ownership: "Government"
+                        name: "Management Development Institute (MDI Gurgaon)",
+                        type: "Management",
+                        rating: 4.7,
+                        nirf: 11,
+                        established: 1973,
+                        courses: ["PGDM", "PGDM-HRM", "PGDM-IB"],
+                        fees: "₹24L (Total)",
+                        placements: "Avg: ₹25.5L",
+                        website: "www.mdi.ac.in",
+                        ownership: "Private"
                     }
                 ]
             }
@@ -263,14 +270,29 @@ export const EXTRA_COLLEGES = {
                 colleges: [
                     {
                         id: 67,
-                        name: "IIT(ISM) - (note: main NIT/BHU elsewhere)",
+                        name: "Maulana Azad National Institute of Technology (MANIT Bhopal)",
                         type: "Engineering",
+                        rating: 4.4,
+                        nirf: 72,
+                        established: 1960,
+                        courses: ["B.Tech", "B.Arch", "M.Tech", "MBA"],
+                        website: "www.manit.ac.in",
                         ownership: "Government"
-                    },
+                    }
+                ]
+            },
+            gwalior: {
+                name: "Gwalior",
+                colleges: [
                     {
                         id: 68,
-                        name: "Indian Institute of Information Technology and Management - Gwalior (IIITM Gwalior)",
+                        name: "ABV-IIITM Gwalior (Indian Institute of Information Technology and Management)",
                         type: "Multi-Disciplinary",
+                        rating: 4.5,
+                        nirf: 96,
+                        established: 1997,
+                        courses: ["B.Tech", "Integrated M.Tech", "MBA"],
+                        website: "www.iiitm.ac.in",
                         ownership: "Government"
                     }
                 ]
@@ -464,8 +486,11 @@ export const EXTRA_COLLEGES = {
                 colleges: [
                     {
                         id: 81,
-                        name: "Andaman & Nicobar Islands Teresian College (example)",
+                        name: "Andaman College (ANCOL), Port Blair",
                         type: "Multi-Disciplinary",
+                        rating: 3.9,
+                        established: 2014,
+                        courses: ["BA", "BCom", "BSc", "BBA"],
                         ownership: "Government"
                     }
                 ]
@@ -504,7 +529,7 @@ export const EXTRA_COLLEGES = {
                 name: "New Delhi",
                 colleges: [
                     {
-                        id: 83,
+                        id: 571,
                         name: "All India Institute of Medical Sciences (AIIMS Delhi)",
                         type: "Medical",
                         tier: "Tier 1",
@@ -520,7 +545,7 @@ export const EXTRA_COLLEGES = {
                         ownership: "Government"
                     },
                     {
-                        id: 84,
+                        id: 572,
                         name: "National Law University Delhi (NLU Delhi)",
                         type: "Law",
                         tier: "Tier 1",
@@ -536,7 +561,7 @@ export const EXTRA_COLLEGES = {
                         ownership: "Government"
                     },
                     {
-                        id: 85,
+                        id: 573,
                         name: "National Institute of Fashion Technology (NIFT Delhi)",
                         type: "Arts & Science",
                         tier: "Tier 1",
@@ -562,7 +587,7 @@ export const EXTRA_COLLEGES = {
                 name: "Bangalore",
                 colleges: [
                     {
-                        id: 86,
+                        id: 574,
                         name: "Indian Institute of Science (IISc Bangalore)",
                         type: "Multi-Disciplinary",
                         tier: "Tier 1",
@@ -578,7 +603,7 @@ export const EXTRA_COLLEGES = {
                         ownership: "Government"
                     },
                     {
-                        id: 87,
+                        id: 575,
                         name: "Indian Institute of Management Bangalore (IIM Bangalore)",
                         type: "Management",
                         tier: "Tier 1",
@@ -594,7 +619,7 @@ export const EXTRA_COLLEGES = {
                         ownership: "Government"
                     },
                     {
-                        id: 88,
+                        id: 576,
                         name: "National Law School of India University (NLSIU Bangalore)",
                         type: "Law",
                         tier: "Tier 1",
@@ -620,7 +645,7 @@ export const EXTRA_COLLEGES = {
                 name: "Ahmedabad",
                 colleges: [
                     {
-                        id: 89,
+                        id: 577,
                         name: "Indian Institute of Management Ahmedabad (IIM Ahmedabad)",
                         type: "Management",
                         tier: "Tier 1",
@@ -636,7 +661,7 @@ export const EXTRA_COLLEGES = {
                         ownership: "Government"
                     },
                     {
-                        id: 90,
+                        id: 578,
                         name: "National Institute of Design (NID Ahmedabad)",
                         type: "Design & Architecture",
                         tier: "Tier 1",
@@ -889,27 +914,27 @@ export const EXTRA_COLLEGES = {
                         website: "www.fergusson.edu",
                         ownership: "Private"
                     }
-                ],
-                navi_mumbai: {
-                    name: "Navi Mumbai",
-                    colleges: [
-                        {
-                            id: 511,
-                            name: "MGM Medical College & Hospital (Navi Mumbai)",
-                            type: "Medical",
-                            tier: "Tier 3",
-                            rating: 4.2,
-                            established: 1989,
-                            courses: ["MBBS", "MD", "MS", "B.Sc Nursing"],
-                            specializations: ["General Surgery", "Obstetrics & Gynecology", "Radiology", "Dermatology"],
-                            fees: "₹20L/year",
-                            placements: "Avg: ₹6.5L (Hospital Residency)",
-                            contact: "+91-22-27437900",
-                            website: "www.mgmmcnm.edu.in",
-                            ownership: "Private"
-                        }
-                    ]
-                }
+                ]
+            },
+            navi_mumbai: {
+                name: "Navi Mumbai",
+                colleges: [
+                    {
+                        id: 511,
+                        name: "MGM Medical College & Hospital (Navi Mumbai)",
+                        type: "Medical",
+                        tier: "Tier 3",
+                        rating: 4.2,
+                        established: 1989,
+                        courses: ["MBBS", "MD", "MS", "B.Sc Nursing"],
+                        specializations: ["General Surgery", "Obstetrics & Gynecology", "Radiology", "Dermatology"],
+                        fees: "₹20L/year",
+                        placements: "Avg: ₹6.5L (Hospital Residency)",
+                        contact: "+91-22-27437900",
+                        website: "www.mgmmcnm.edu.in",
+                        ownership: "Private"
+                    }
+                ]
             }
         }
     },

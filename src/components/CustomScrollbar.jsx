@@ -12,9 +12,9 @@ const CustomScrollbar = ({ darkMode }) => {
             }, 1000);
         };
 
-        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
         return () => {
-            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('scroll', handleScroll, { capture: true });
             clearTimeout(scrollTimeout);
         };
     }, []);
@@ -64,11 +64,10 @@ const CustomScrollbar = ({ darkMode }) => {
       
       html {
         scroll-behavior: smooth;
-        overflow-x: hidden;
       }
       
       body {
-        overflow-x: hidden;
+        overflow-x: clip;
       }
     `}</style>
     );

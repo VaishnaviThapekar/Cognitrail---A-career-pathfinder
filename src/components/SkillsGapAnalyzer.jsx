@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { CAREER_DATABASE } from '../data/careerDatabase';
 
-const SkillsGapAnalyzer = ({ onClose, darkMode }) => {
+const SkillsGapAnalyzer = ({ onClose, darkMode, initialCareer }) => {
   const [step, setStep] = useState(1); // 1: Career selection, 2: Current skills, 3: Analysis & Roadmap
   const [selectedCareer, setSelectedCareer] = useState(null);
   const [currentSkills, setCurrentSkills] = useState([]);
@@ -34,13 +34,15 @@ const SkillsGapAnalyzer = ({ onClose, darkMode }) => {
         const saved = localStorage.getItem(`cognitrail_skills_progress_${selectedCareer.name}`);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (parsed.completedMilestones) {
+          if (parsed && Array.isArray(parsed.completedMilestones)) {
             setCompletedMilestones(parsed.completedMilestones);
+            return;
           }
         }
       } catch (e) {
         console.warn('Could not load milestone progress', e);
       }
+      setCompletedMilestones([]);
     }
   }, [selectedCareer]);
 
@@ -131,6 +133,19 @@ const SkillsGapAnalyzer = ({ onClose, darkMode }) => {
     return careers;
   }, []);
 
+  // Pre-select career if launched directly from a Career Detail Modal
+  useEffect(() => {
+    if (initialCareer?.name && allCareers.length > 0 && !selectedCareer) {
+      const matched = allCareers.find(
+        c => c.name.toLowerCase() === initialCareer.name.toLowerCase()
+      );
+      if (matched) {
+        setSelectedCareer(matched);
+        setStep(2);
+      }
+    }
+  }, [initialCareer, allCareers, selectedCareer]);
+
   // Extract domains for filter
   const domains = useMemo(() => {
     if (!CAREER_DATABASE) return [];
@@ -211,7 +226,9 @@ const SkillsGapAnalyzer = ({ onClose, darkMode }) => {
       }
     });
 
-    const readinessScore = Math.max(15, Math.min(98, Math.round((totalScore / Math.max(1, maxScore)) * 100)));
+    const baseReadinessScore = Math.max(15, Math.min(98, Math.round((totalScore / Math.max(1, maxScore)) * 100)));
+    const boost = completedMilestones.length * 12;
+    const readinessScore = Math.min(100, baseReadinessScore + boost);
     const criticalGaps = missingSkills.filter(s => s.importance === 'Critical');
     const importantGaps = missingSkills.filter(s => s.importance === 'Important');
     const niceToHaveGaps = missingSkills.filter(s => s.importance === 'Nice to have');
@@ -253,7 +270,7 @@ const SkillsGapAnalyzer = ({ onClose, darkMode }) => {
 
     setAnalysis({
       readinessScore,
-      baseReadinessScore: readinessScore,
+      baseReadinessScore,
       matchingSkills,
       missingSkills,
       skillsToImprove,
@@ -460,7 +477,7 @@ Empowering Next-Gen Students • Cognitrail Career Intelligence System
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                      className={`absolute right-3 top-1/2 -translate-y-1/2 ${darkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-black'}`}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -774,7 +791,7 @@ Empowering Next-Gen Students • Cognitrail Career Intelligence System
                         : darkMode ? 'bg-[#121215] border-zinc-800 hover:border-zinc-700' : 'bg-white border-zinc-200 shadow-md hover:border-zinc-300'
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-800/80">
+                    <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b ${darkMode ? 'border-zinc-800/80' : 'border-zinc-200'}`}>
                       <div className="flex items-center gap-3">
                         <button
                           type="button"

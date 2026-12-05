@@ -192,7 +192,7 @@ export const COLLEGES_DATABASE = {
                 name: "Nashik",
                 colleges: [
                     {
-                        id: 26,
+                        id: 117,
                         name: "K. K. Wagh Institute of Engineering Education & Research",
                         type: "Engineering",
                         rating: 4.1,
@@ -206,7 +206,7 @@ export const COLLEGES_DATABASE = {
                         website: "https://kkwagh.edu.in"
                     },
                     {
-                        id: 27,
+                        id: 118,
                         name: "Sandip University, Nashik",
                         type: "Multi-Disciplinary",
                         rating: 3.9,
@@ -220,7 +220,7 @@ export const COLLEGES_DATABASE = {
                         website: "https://sandipuniversity.edu.in"
                     },
                     {
-                        id: 28,
+                        id: 119,
                         name: "Yashwantrao Chavan College of Engineering (YCCE) - Nashik",
                         type: "Engineering",
                         rating: 4.0,
@@ -234,7 +234,7 @@ export const COLLEGES_DATABASE = {
                         website: "https://ycesnashik.org"
                     },
                     {
-                        id: 29,
+                        id: 120,
                         name: "G. N. Sapkal College (Autonomous)",
                         type: "Multi-Disciplinary",
                         rating: 3.8,
@@ -248,7 +248,7 @@ export const COLLEGES_DATABASE = {
                         website: "https://gnsapkalcollege.edu.in"
                     },
                     {
-                        id: 30,
+                        id: 121,
                         name: "Kavayitri Bahinabai Chaudhari North Maharashtra University (Nashik Campus)",
                         type: "University",
                         rating: 3.7,
@@ -739,6 +739,21 @@ export const COLLEGES_DATABASE = {
                         placements: "Avg: ₹6L, Highest: ₹30L",
                         contact: "+91-542-236-9200",
                         website: "www.bhu.ac.in"
+                    },
+                    {
+                        id: 41,
+                        name: "IIT BHU (Varanasi)",
+                        type: "Engineering",
+                        rating: 4.7,
+                        nirf: 10,
+                        established: 1919,
+                        courses: ["B.Tech", "M.Tech", "PhD"],
+                        specializations: ["Engineering", "Sciences"],
+                        fees: "₹2.2L/year",
+                        placements: "Avg: ₹22L, Highest: ₹1.2Cr",
+                        contact: "+91-542-236-8106",
+                        website: "www.iitbhu.ac.in",
+                        ownership: "Government"
                     }
                 ]
             },
@@ -746,18 +761,19 @@ export const COLLEGES_DATABASE = {
                 name: "Lucknow",
                 colleges: [
                     {
-                        id: 41,
-                        name: "IIT BHU (Varanasi) - (IIT BHU Campus)",
-                        type: "Engineering",
-                        rating: 4.5,
-                        nirf: 20,
-                        established: 1919,
-                        courses: ["B.Tech", "M.Tech", "PhD"],
-                        specializations: ["Engineering", "Sciences"],
-                        fees: "₹1.8L/year",
-                        placements: "Avg: ₹15L, Highest: ₹90L",
-                        contact: "+91-542-236-XXXX",
-                        website: "www.iitbhu.ac.in"
+                        id: 122,
+                        name: "Indian Institute of Management Lucknow (IIM Lucknow)",
+                        type: "Management",
+                        rating: 4.8,
+                        nirf: 7,
+                        established: 1984,
+                        courses: ["MBA", "MBA-ABM", "MBA-SM", "PhD"],
+                        specializations: ["Finance", "Marketing", "Strategy", "Operations"],
+                        fees: "₹20.7L (Total)",
+                        placements: "Avg: ₹30L, Highest: ₹1.23Cr",
+                        contact: "+91-522-669-6001",
+                        website: "www.iiml.ac.in",
+                        ownership: "Government"
                     }
                 ]
             }
@@ -1458,11 +1474,17 @@ export const COLLEGES_DATABASE = {
 // Helper function to get all colleges with guaranteed state and city properties
 export const getAllColleges = () => {
     const colleges = [];
+    const seenIds = new Set();
     Object.values(COLLEGES_DATABASE).forEach(state => {
-        if (!state.cities) return;
+        if (!state?.cities) return;
         Object.values(state.cities).forEach(city => {
-            if (!city.colleges) return;
+            if (!Array.isArray(city?.colleges)) return;
             city.colleges.forEach(col => {
+                if (!col || !col.name) return;
+                if (col.id != null) {
+                    if (seenIds.has(col.id)) return;
+                    seenIds.add(col.id);
+                }
                 colleges.push(annotateCollege({
                     ...col,
                     state: col.state || state.name,
@@ -1474,46 +1496,70 @@ export const getAllColleges = () => {
     return colleges;
 };
 
-// Helper function to get colleges by state
+// Helper function to get colleges by state (aggregates duplicate/split state keys safely)
 export const getCollegesByState = (stateName) => {
-    const stateKey = Object.keys(COLLEGES_DATABASE).find(
-        key => COLLEGES_DATABASE[key].name.toLowerCase() === stateName.toLowerCase()
+    if (typeof stateName !== 'string' || !stateName.trim()) return [];
+    const target = stateName.trim().toLowerCase();
+    const matchingStates = Object.values(COLLEGES_DATABASE).filter(
+        s => s?.name && s.name.toLowerCase() === target
     );
-    if (!stateKey || !COLLEGES_DATABASE[stateKey].cities) return [];
+    if (matchingStates.length === 0) return [];
     const colleges = [];
-    Object.values(COLLEGES_DATABASE[stateKey].cities).forEach(city => {
-        if (!city.colleges) return;
-        city.colleges.forEach(col => {
-            colleges.push(annotateCollege({
-                ...col,
-                state: col.state || COLLEGES_DATABASE[stateKey].name,
-                city: col.city || city.name
-            }));
+    const seenIds = new Set();
+    matchingStates.forEach(state => {
+        if (!state.cities) return;
+        Object.values(state.cities).forEach(city => {
+            if (!Array.isArray(city?.colleges)) return;
+            city.colleges.forEach(col => {
+                if (!col || !col.name) return;
+                if (col.id != null) {
+                    if (seenIds.has(col.id)) return;
+                    seenIds.add(col.id);
+                }
+                colleges.push(annotateCollege({
+                    ...col,
+                    state: col.state || state.name,
+                    city: col.city || city.name
+                }));
+            });
         });
     });
     return colleges;
 };
 
-// Helper function to get colleges by city
+// Helper function to get colleges by city (aggregates across matching state/city keys)
 export const getCollegesByCity = (stateName, cityName) => {
-    const stateKey = Object.keys(COLLEGES_DATABASE).find(
-        key => COLLEGES_DATABASE[key].name.toLowerCase() === stateName.toLowerCase()
+    if (typeof stateName !== 'string' || typeof cityName !== 'string') return [];
+    const targetState = stateName.trim().toLowerCase();
+    const targetCity = cityName.trim().toLowerCase();
+    if (!targetState || !targetCity) return [];
+
+    const matchingStates = Object.values(COLLEGES_DATABASE).filter(
+        s => s?.name && s.name.toLowerCase() === targetState
     );
-    if (!stateKey || !COLLEGES_DATABASE[stateKey].cities) return [];
+    if (matchingStates.length === 0) return [];
 
-    const cityKey = Object.keys(COLLEGES_DATABASE[stateKey].cities).find(
-        key => COLLEGES_DATABASE[stateKey].cities[key].name.toLowerCase() === cityName.toLowerCase()
-    );
-    if (!cityKey || !COLLEGES_DATABASE[stateKey].cities[cityKey].colleges) return [];
-
-    const cityNameVal = COLLEGES_DATABASE[stateKey].cities[cityKey].name;
-    const stateNameVal = COLLEGES_DATABASE[stateKey].name;
-
-    return COLLEGES_DATABASE[stateKey].cities[cityKey].colleges.map(col => annotateCollege({
-        ...col,
-        state: col.state || stateNameVal,
-        city: col.city || cityNameVal
-    }));
+    const colleges = [];
+    const seenIds = new Set();
+    matchingStates.forEach(state => {
+        if (!state.cities) return;
+        Object.values(state.cities).forEach(city => {
+            if (!city?.name || city.name.toLowerCase() !== targetCity || !Array.isArray(city.colleges)) return;
+            city.colleges.forEach(col => {
+                if (!col || !col.name) return;
+                if (col.id != null) {
+                    if (seenIds.has(col.id)) return;
+                    seenIds.add(col.id);
+                }
+                colleges.push(annotateCollege({
+                    ...col,
+                    state: col.state || state.name,
+                    city: col.city || city.name
+                }));
+            });
+        });
+    });
+    return colleges;
 };
 
 // --- Tier & Ownership helpers ---
@@ -1525,7 +1571,11 @@ const computeTier = (college) => {
 };
 
 const governmentKeywords = [
-    'iit', 'nit', 'iisc', 'iim', 'central university', 'national institute', 'government', 'university of', 'indian institute'
+    'iit', 'nit', 'iisc', 'iim', 'aiims', 'iiser', 'nlu', 'nlsiu', 'nift', 'nid', 'spa ',
+    'dtu', 'delhi technological', 'jadavpur', 'anna university', 'presidency university',
+    'coep', 'college of engineering pune', 'vjti', 'veermata jijabai', 'banaras hindu', 'bhu',
+    'jamia millia', 'aligarh muslim', 'jawaharlal nehru', 'central university', 'national institute',
+    'government', 'university of', 'indian institute', 'state university', 'punjab engineering college'
 ];
 
 const computeOwnership = (college) => {
@@ -1538,63 +1588,106 @@ const computeOwnership = (college) => {
 
 const annotateCollege = (college) => ({
     ...college,
+    rating: Number(college.rating) || 4.2,
+    courses: Array.isArray(college.courses) ? college.courses : [],
+    specializations: Array.isArray(college.specializations) ? college.specializations : [],
     tier: college.tier || computeTier(college),
     ownership: college.ownership || computeOwnership(college)
 });
 
-// Helper function to get all states
+// Helper function to get all unique states
 export const getAllStates = () => {
-    return Object.values(COLLEGES_DATABASE).map(state => state.name);
+    return Array.from(new Set(
+        Object.values(COLLEGES_DATABASE)
+            .map(state => state?.name)
+            .filter(Boolean)
+    ));
 };
 
-// Helper function to get cities by state
+// Helper function to get unique cities by state (across split state buckets)
 export const getCitiesByState = (stateName) => {
-    const stateKey = Object.keys(COLLEGES_DATABASE).find(
-        key => COLLEGES_DATABASE[key].name.toLowerCase() === stateName.toLowerCase()
+    if (typeof stateName !== 'string' || !stateName.trim()) return [];
+    const target = stateName.trim().toLowerCase();
+    const matchingStates = Object.values(COLLEGES_DATABASE).filter(
+        s => s?.name && s.name.toLowerCase() === target
     );
-    if (!stateKey) return [];
-
-    return Object.values(COLLEGES_DATABASE[stateKey].cities).map(city => city.name);
+    const citySet = new Set();
+    matchingStates.forEach(state => {
+        if (!state.cities) return;
+        Object.values(state.cities).forEach(city => {
+            if (city?.name) citySet.add(city.name);
+        });
+    });
+    return Array.from(citySet);
 };
 
-// Merge extra colleges data into COLLEGES_DATABASE at runtime.
-// `extra` should follow the same shape as COLLEGES_DATABASE or be an array of { state, city, colleges } entries.
+// Merge extra colleges data into COLLEGES_DATABASE idempotently without duplicating entries
 export const mergeCollegesData = (extra) => {
     if (!extra) return;
-    // If extra has top-level states
+
+    const pushUniqueColleges = (targetArray, incoming = []) => {
+        if (!Array.isArray(targetArray) || !Array.isArray(incoming)) return;
+        const existingIds = new Set(targetArray.map(c => c.id).filter(Boolean));
+        const existingNames = new Set(targetArray.map(c => (c.name || '').toLowerCase().trim()).filter(Boolean));
+        incoming.forEach(col => {
+            if (!col || !col.name) return;
+            const normName = col.name.toLowerCase().trim();
+            if ((col.id != null && existingIds.has(col.id)) || existingNames.has(normName)) {
+                return;
+            }
+            targetArray.push(col);
+            if (col.id != null) existingIds.add(col.id);
+            existingNames.add(normName);
+        });
+    };
+
     if (typeof extra === 'object' && !Array.isArray(extra)) {
         Object.keys(extra).forEach(stateKey => {
             const state = extra[stateKey];
+            if (!state || typeof state !== 'object') return;
             if (!COLLEGES_DATABASE[stateKey]) {
-                COLLEGES_DATABASE[stateKey] = state;
-            } else {
-                // Merge cities
-                Object.keys(state.cities || {}).forEach(cityKey => {
-                    if (!COLLEGES_DATABASE[stateKey].cities[cityKey]) {
-                        COLLEGES_DATABASE[stateKey].cities[cityKey] = state.cities[cityKey];
-                    } else {
-                        // Append colleges (avoid id collisions by pushing)
-                        COLLEGES_DATABASE[stateKey].cities[cityKey].colleges.push(...state.cities[cityKey].colleges);
-                    }
-                });
+                COLLEGES_DATABASE[stateKey] = { name: state.name || stateKey, cities: {} };
             }
+            if (!COLLEGES_DATABASE[stateKey].cities) {
+                COLLEGES_DATABASE[stateKey].cities = {};
+            }
+            Object.keys(state.cities || {}).forEach(cityKey => {
+                const city = state.cities[cityKey];
+                if (!city) return;
+                if (!COLLEGES_DATABASE[stateKey].cities[cityKey]) {
+                    COLLEGES_DATABASE[stateKey].cities[cityKey] = {
+                        name: city.name || cityKey,
+                        colleges: [...(Array.isArray(city.colleges) ? city.colleges : [])]
+                    };
+                } else {
+                    if (!Array.isArray(COLLEGES_DATABASE[stateKey].cities[cityKey].colleges)) {
+                        COLLEGES_DATABASE[stateKey].cities[cityKey].colleges = [];
+                    }
+                    pushUniqueColleges(COLLEGES_DATABASE[stateKey].cities[cityKey].colleges, city.colleges);
+                }
+            });
         });
         return;
     }
 
-    // If extra is an array of entries
     if (Array.isArray(extra)) {
         extra.forEach(entry => {
+            if (!entry) return;
             const { stateKey, stateName, cityKey, cityName, colleges } = entry;
             const sKey = stateKey || (stateName && stateName.toLowerCase().replace(/\s+/g, '_'));
+            if (!sKey) return;
             if (!COLLEGES_DATABASE[sKey]) {
                 COLLEGES_DATABASE[sKey] = { name: stateName || stateKey, cities: {} };
             }
+            if (!COLLEGES_DATABASE[sKey].cities) {
+                COLLEGES_DATABASE[sKey].cities = {};
+            }
             const cKey = cityKey || (cityName && cityName.toLowerCase().replace(/\s+/g, '_'));
+            if (!cKey) return;
             if (!COLLEGES_DATABASE[sKey].cities[cKey]) {
                 COLLEGES_DATABASE[sKey].cities[cKey] = { name: cityName || cityKey, colleges: [] };
             }
-            COLLEGES_DATABASE[sKey].cities[cKey].colleges.push(...(colleges || []));
+            pushUniqueColleges(COLLEGES_DATABASE[sKey].cities[cKey].colleges, colleges || []);
         });
     }
 };

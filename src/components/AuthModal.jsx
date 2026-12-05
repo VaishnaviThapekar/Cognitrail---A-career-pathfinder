@@ -9,8 +9,9 @@ export default function AuthModal({ isOpen, onClose, darkMode, initialMode = 'si
     const [error, setError] = useState('');
     const [showPassword, setShowPassword] = useState(false);
 
-    // Keyboard Escape key listener
+    // Keyboard Escape key listener (active only when open)
     useEffect(() => {
+        if (!isOpen) return;
         const handleKeyDown = (e) => {
             if (e.key === 'Escape' && onClose) {
                 onClose();
@@ -18,7 +19,7 @@ export default function AuthModal({ isOpen, onClose, darkMode, initialMode = 'si
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [onClose]);
+    }, [isOpen, onClose]);
 
     // Form state
     const [formData, setFormData] = useState({
@@ -82,34 +83,39 @@ export default function AuthModal({ isOpen, onClose, darkMode, initialMode = 'si
         if (!validateForm()) return;
 
         setLoading(true);
+        try {
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 400));
 
-        // Simulate API delay
-        await new Promise(resolve => setTimeout(resolve, 800));
-
-        if (mode === 'signin') {
-            const result = signIn(formData.email, formData.password);
-            if (result.success) {
-                onClose();
-                // Reset form
-                setFormData({ name: '', email: '', password: '', confirmPassword: '' });
+            if (mode === 'signin') {
+                const result = signIn(formData.email, formData.password);
+                if (result.success) {
+                    setFormData({ name: '', email: '', password: '', confirmPassword: '' });
+                    setLoading(false);
+                    onClose();
+                    return;
+                } else {
+                    setError(result.error || 'Failed to sign in');
+                }
             } else {
-                setError(result.error);
-            }
-        } else {
-            const result = signUp({
-                name: formData.name,
-                email: formData.email,
-                password: formData.password,
-            });
+                const result = signUp({
+                    name: formData.name,
+                    email: formData.email,
+                    password: formData.password,
+                });
 
-            if (result.success) {
-                onClose();
-                setFormData({ name: '', email: '', password: '', confirmPassword: '' });
-            } else {
-                setError('An account with this email already exists');
+                if (result.success) {
+                    setFormData({ name: '', email: '', password: '', confirmPassword: '' });
+                    setLoading(false);
+                    onClose();
+                    return;
+                } else {
+                    setError(result.error || 'An account with this email already exists');
+                }
             }
+        } catch (err) {
+            setError(err?.message || 'Authentication failed. Please try again.');
         }
-
         setLoading(false);
     };
 
@@ -125,7 +131,7 @@ export default function AuthModal({ isOpen, onClose, darkMode, initialMode = 'si
             role="dialog"
             aria-modal="true"
             aria-label="User Authentication"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in"
+            className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in"
         >
             <div
                 className={`relative w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border transition-all duration-300 ${

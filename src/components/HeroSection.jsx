@@ -47,7 +47,7 @@ const HERO_FEATURED_PATHWAYS = [
   }
 ];
 
-const HeroSection = ({ darkMode, onStartQuiz }) => {
+const HeroSection = ({ darkMode, onStartQuiz, onSearch }) => {
   const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [activePathwayIndex, setActivePathwayIndex] = useState(0);
@@ -63,13 +63,8 @@ const HeroSection = ({ darkMode, onStartQuiz }) => {
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      const searchInput = document.querySelector('input[type="text"]#career-search') || document.querySelector('input[placeholder*="Search"]');
-      if (searchInput) {
-        searchInput.value = searchQuery;
-        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      scrollToDomains();
+    if (onSearch) {
+      onSearch(searchQuery.trim());
     } else {
       scrollToDomains();
     }
@@ -193,7 +188,11 @@ const HeroSection = ({ darkMode, onStartQuiz }) => {
                     type="button"
                     onClick={() => {
                       setSearchQuery(tag);
-                      scrollToDomains();
+                      if (onSearch) {
+                        onSearch(tag);
+                      } else {
+                        scrollToDomains();
+                      }
                     }}
                     className={`text-[11px] px-2.5 py-1 rounded-lg border font-semibold transition-all hover:scale-105 cursor-pointer ${
                       darkMode 
@@ -323,7 +322,7 @@ const HeroSection = ({ darkMode, onStartQuiz }) => {
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   <div className={`absolute inset-0 bg-gradient-to-t ${
-                    darkMode ? 'from-[#071326] via-[#071326]/50 to-transparent' : 'from-white via-white/40 to-transparent'
+                    darkMode ? 'from-[#071326] via-[#071326]/50 to-transparent' : 'from-[#051C3E]/95 via-[#051C3E]/45 to-transparent'
                   }`} />
 
                   {/* Top Floating Match Badge */}

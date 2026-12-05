@@ -1,17 +1,17 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { X, Search, Award, GraduationCap, MapPin, ExternalLink, Calculator, Sparkles, AlertCircle, CheckCircle2, TrendingUp, Filter } from 'lucide-react';
 import { getAllColleges } from '../data/collegesDatabase';
 import { useLanguage } from '../contexts/LanguageContext';
 
 const EXAM_OPTIONS = [
-  { id: 'jee_main', name: 'JEE Main (Engineering)', maxScore: 300, isRank: false, placeholder: 'Enter Percentile (e.g. 96.5) or Marks (e.g. 180)' },
-  { id: 'jee_adv', name: 'JEE Advanced (IITs)', maxScore: 360, isRank: true, placeholder: 'Enter All India Rank (e.g. 4500)' },
-  { id: 'neet', name: 'NEET-UG (Medical)', maxScore: 720, isRank: false, placeholder: 'Enter NEET Marks (e.g. 620)' },
-  { id: 'cuet', name: 'CUET-UG (Central Univ)', maxScore: 800, isRank: false, placeholder: 'Enter CUET Score (e.g. 680)' },
-  { id: 'cat', name: 'CAT (IIMs & MBA)', maxScore: 100, isRank: false, placeholder: 'Enter CAT Percentile (e.g. 98.5)' },
-  { id: 'clat', name: 'CLAT (Law NLUs)', maxScore: 120, isRank: false, placeholder: 'Enter CLAT Marks (e.g. 85)' },
-  { id: 'gate', name: 'GATE (M.Tech & PSUs)', maxScore: 1000, isRank: false, placeholder: 'Enter GATE Score (e.g. 750)' },
-  { id: 'nimcet', name: 'NIMCET (MCA)', maxScore: 1000, isRank: true, placeholder: 'Enter All India Rank (e.g. 1200)' }
+  { id: 'jee_main', name: 'JEE Main (Engineering)', maxScore: 300, isRank: false, targetTypes: ['Engineering', 'Multi-Disciplinary'], placeholder: 'Enter Percentile (e.g. 96.5) or Marks (e.g. 180)' },
+  { id: 'jee_adv', name: 'JEE Advanced (IITs)', maxScore: 360, isRank: true, targetTypes: ['Engineering'], placeholder: 'Enter All India Rank (e.g. 4500)' },
+  { id: 'neet', name: 'NEET-UG (Medical)', maxScore: 720, isRank: false, targetTypes: ['Medical', 'Multi-Disciplinary'], placeholder: 'Enter NEET Marks (e.g. 620)' },
+  { id: 'cuet', name: 'CUET-UG (Central Univ)', maxScore: 800, isRank: false, targetTypes: ['Arts & Science', 'Multi-Disciplinary', 'University', 'Pure Sciences & Research'], placeholder: 'Enter CUET Score (e.g. 680)' },
+  { id: 'cat', name: 'CAT (IIMs & MBA)', maxScore: 100, isRank: false, targetTypes: ['Management', 'Multi-Disciplinary'], placeholder: 'Enter CAT Percentile (e.g. 98.5)' },
+  { id: 'clat', name: 'CLAT (Law NLUs)', maxScore: 120, isRank: false, targetTypes: ['Law', 'Multi-Disciplinary'], placeholder: 'Enter CLAT Marks (e.g. 85)' },
+  { id: 'gate', name: 'GATE (M.Tech & PSUs)', maxScore: 1000, isRank: false, targetTypes: ['Engineering', 'Pure Sciences & Research'], placeholder: 'Enter GATE Score (e.g. 750)' },
+  { id: 'nimcet', name: 'NIMCET (MCA)', maxScore: 1000, isRank: true, targetTypes: ['Engineering', 'Multi-Disciplinary'], placeholder: 'Enter All India Rank (e.g. 1200)' }
 ];
 
 const CATEGORY_OPTIONS = [
@@ -30,6 +30,14 @@ export default function CollegeCutoffPredictorModal({ onClose, darkMode }) {
   const [selectedState, setSelectedState] = useState('all');
   const [activeTab, setActiveTab] = useState('all');
 
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && onClose) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   const examMeta = EXAM_OPTIONS.find(e => e.id === selectedExam) || EXAM_OPTIONS[0];
   const categoryMeta = CATEGORY_OPTIONS.find(c => c.id === category) || CATEGORY_OPTIONS[0];
 
@@ -47,51 +55,64 @@ export default function CollegeCutoffPredictorModal({ onClose, darkMode }) {
     const num = parseFloat(inputScore);
     if (isNaN(num) || num <= 0) return [];
 
-    return allCollegesList.map(college => {
-      // Calculate normalized match index
-      let matchProb = 'reach'; // 'high', 'moderate', 'reach'
-      let matchScorePercent = 50;
+    // Normalize user input into a comparable 0-100 performance index where 100 is top rank/percentile
+    let normalizedPerf = 0;
+    if (examMeta.isRank) {
+      // Relax rank cutoff for reserved categories (e.g. SC multiplier 0.65 -> 1/0.65 = 1.54x rank headroom)
+      const effectiveRank = num * categoryMeta.multiplier;
+      if (effectiveRank <= 1000) normalizedPerf = 96;
+      else if (effectiveRank <= 3000) normalizedPerf = 88;
+      else if (effectiveRank <= 8000) normalizedPerf = 76;
+      else if (effectiveRank <= 20000) normalizedPerf = 62;
+      else normalizedPerf = 40;
+    } else {
+      // Handle JEE Main & CAT percentiles (<= 100) vs raw exam scores (/ maxScore)
+      const isPercentileInput =
+        examMeta.id === 'cat' || (examMeta.id === 'jee_main' && num <= 100);
+      const rawPct = isPercentileInput
+        ? Math.min(100, num)
+        : Math.min(100, (num / examMeta.maxScore) * 100);
+      // Category relaxation lowers required cutoff threshold (equivalent to scaling normalized performance up)
+      normalizedPerf = Math.min(100, rawPct / categoryMeta.multiplier);
+    }
 
-      // Base rank estimation logic depending on exam type & category
-      const adjustedNum = examMeta.isRank ? num / categoryMeta.multiplier : num * categoryMeta.multiplier;
+    return allCollegesList
+      .filter(college => {
+        if (selectedState !== 'all' && college.state !== selectedState) return false;
+        return examMeta.targetTypes.includes(college.type);
+      })
+      .map(college => {
+        // Require higher normalized performance for higher-ranked NIRF / Tier-1 institutions
+        const nirfNum = Number(college.nirf) || 120;
+        const requiredThreshold =
+          college.tier === 'Tier 1' || nirfNum <= 25
+            ? 88
+            : college.tier === 'Tier 2' || nirfNum <= 100
+              ? 70
+              : 52;
 
-      if (examMeta.isRank) {
-        // Lower rank = better
-        if (adjustedNum <= 3000) {
+        const delta = normalizedPerf - requiredThreshold;
+        let matchProb = 'reach';
+        let matchScorePercent = 45;
+
+        if (delta >= 6) {
           matchProb = 'high';
-          matchScorePercent = 94;
-        } else if (adjustedNum <= 12000) {
+          matchScorePercent = Math.min(99, Math.round(85 + Math.min(14, delta * 0.7)));
+        } else if (delta >= -8) {
           matchProb = 'moderate';
-          matchScorePercent = 78;
+          matchScorePercent = Math.round(70 + delta);
         } else {
           matchProb = 'reach';
-          matchScorePercent = 52;
+          matchScorePercent = Math.max(20, Math.round(52 + delta * 0.8));
         }
-      } else {
-        // Higher score/percentile = better
-        if (adjustedNum >= 92 || adjustedNum >= 580) {
-          matchProb = 'high';
-          matchScorePercent = 92;
-        } else if (adjustedNum >= 82 || adjustedNum >= 480) {
-          matchProb = 'moderate';
-          matchScorePercent = 74;
-        } else {
-          matchProb = 'reach';
-          matchScorePercent = 48;
-        }
-      }
 
-      // Filter state if requested
-      if (selectedState !== 'all' && college.state !== selectedState) {
-        return null;
-      }
-
-      return {
-        ...college,
-        matchProb,
-        matchScorePercent
-      };
-    }).filter(Boolean);
+        return {
+          ...college,
+          matchProb,
+          matchScorePercent
+        };
+      })
+      .sort((a, b) => b.matchScorePercent - a.matchScorePercent);
   }, [inputScore, selectedState, examMeta, categoryMeta, allCollegesList]);
 
   const filteredResults = useMemo(() => {
@@ -283,7 +304,7 @@ export default function CollegeCutoffPredictorModal({ onClose, darkMode }) {
                         </span>
 
                         <span className="text-[11px] font-bold font-mono text-[#0265A6]">
-                          NIRF #{college.rating ? Math.floor(college.rating * 10) : 'Top 50'}
+                          {college.nirf ? `NIRF #${college.nirf}` : college.tier || 'Top Ranked'}
                         </span>
                       </div>
 
@@ -303,8 +324,8 @@ export default function CollegeCutoffPredictorModal({ onClose, darkMode }) {
                           darkMode ? 'bg-[#071326] border-[#003B73]' : 'bg-[#EBF3FA] border-[#BACDDF]'
                         }`}>
                           <div className="text-[10px] uppercase font-bold text-zinc-400 mb-0.5">Est. CTC Package</div>
-                          <div className="font-black text-[#0265A6]">
-                            {college.avgCTC || '₹8.5 - 24 LPA'}
+                          <div className="font-black text-[#0265A6] truncate">
+                            {college.placements || 'Competitive Packages'}
                           </div>
                         </div>
 
@@ -327,7 +348,7 @@ export default function CollegeCutoffPredictorModal({ onClose, darkMode }) {
 
                       {college.website ? (
                         <a
-                          href={college.website}
+                          href={college.website.startsWith('http') ? college.website : `https://${college.website}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="font-bold text-[#0265A6] hover:underline flex items-center gap-1"

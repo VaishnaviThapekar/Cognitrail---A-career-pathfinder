@@ -3,32 +3,48 @@ import { Target, Search, CheckCircle2, Building2, MapPin, ExternalLink, Sparkles
 
 const SAMPLE_PREDICTIONS = {
   jee: [
-    { name: 'IIT Bombay - Computer Science', chance: 'Target Match (75%)', cutoff: 'Rank 1 - 350', location: 'Mumbai, MH', avgPackage: '₹28 LPA', link: 'https://iitb.ac.in' },
-    { name: 'IIT Delhi - AI & Data Engineering', chance: 'High Probability (92%)', cutoff: 'Rank 350 - 850', location: 'New Delhi', avgPackage: '₹26 LPA', link: 'https://iitd.ac.in' },
-    { name: 'IIT Madras - Electrical Engineering', chance: 'High Probability (95%)', cutoff: 'Rank 850 - 1400', location: 'Chennai, TN', avgPackage: '₹24 LPA', link: 'https://iitm.ac.in' },
-    { name: 'NIT Trichy - Computer Science', chance: 'Safety Match (99%)', cutoff: 'Rank 1400 - 3200', location: 'Tiruchirappalli', avgPackage: '₹22 LPA', link: 'https://nitt.edu' }
+    { name: 'IIT Bombay - Computer Science', maxRank: 350, cutoff: 'Rank 1 - 350', minPercentile: 99.9, location: 'Mumbai, MH', avgPackage: '₹28 LPA', link: 'https://www.iitb.ac.in' },
+    { name: 'IIT Delhi - AI & Data Engineering', maxRank: 850, cutoff: 'Rank 350 - 850', minPercentile: 99.6, location: 'New Delhi', avgPackage: '₹26 LPA', link: 'https://home.iitd.ac.in' },
+    { name: 'IIT Madras - Electrical Engineering', maxRank: 1400, cutoff: 'Rank 850 - 1400', minPercentile: 99.2, location: 'Chennai, TN', avgPackage: '₹24 LPA', link: 'https://www.iitm.ac.in' },
+    { name: 'NIT Trichy - Computer Science', maxRank: 3200, cutoff: 'Rank 1400 - 3200', minPercentile: 98.0, location: 'Tiruchirappalli', avgPackage: '₹22 LPA', link: 'https://www.nitt.edu' }
   ],
   neet: [
-    { name: 'AIIMS New Delhi - MBBS / MS', chance: 'Target Match (70%)', cutoff: 'Rank 1 - 100', location: 'New Delhi', avgPackage: '₹32 LPA (Residency)', link: 'https://aiims.edu' },
-    { name: 'JIPMER Puducherry - Clinical Medicine', chance: 'High Probability (88%)', cutoff: 'Rank 100 - 450', location: 'Puducherry', avgPackage: '₹28 LPA', link: 'https://jipmer.edu.in' },
-    { name: 'KMC Manipal - MBBS / MD', chance: 'High Probability (95%)', cutoff: 'Rank 450 - 2500', location: 'Manipal, KA', avgPackage: '₹25 LPA', link: 'https://manipal.edu' }
+    { name: 'AIIMS New Delhi - MBBS / MS', maxRank: 100, cutoff: 'Rank 1 - 100', minPercentile: 99.9, location: 'New Delhi', avgPackage: '₹32 LPA (Residency)', link: 'https://www.aiims.edu' },
+    { name: 'JIPMER Puducherry - Clinical Medicine', maxRank: 450, cutoff: 'Rank 100 - 450', minPercentile: 99.5, location: 'Puducherry', avgPackage: '₹28 LPA', link: 'https://jipmer.edu.in' },
+    { name: 'KMC Manipal - MBBS / MD', maxRank: 25000, cutoff: 'Rank 450 - 25000', minPercentile: 95.0, location: 'Manipal, KA', avgPackage: '₹25 LPA', link: 'https://www.manipal.edu' }
   ],
   cat: [
-    { name: 'IIM Ahmedabad - PGP / MBA', chance: 'Target Match (72%)', cutoff: '99.5+ Percentile', location: 'Ahmedabad, GJ', avgPackage: '₹34 LPA', link: 'https://iima.ac.in' },
-    { name: 'IIM Bangalore - PGP Management', chance: 'High Probability (85%)', cutoff: '99.2+ Percentile', location: 'Bengaluru, KA', avgPackage: '₹33 LPA', link: 'https://iimb.ac.in' },
-    { name: 'FMS Delhi - MBA Finance', chance: 'High Probability (94%)', cutoff: '98.8+ Percentile', location: 'New Delhi', avgPackage: '₹32 LPA', link: 'https://fms.edu' }
+    { name: 'IIM Ahmedabad - PGP / MBA', maxRank: 500, cutoff: '99.5+ Percentile', minPercentile: 99.5, location: 'Ahmedabad, GJ', avgPackage: '₹34 LPA', link: 'https://www.iima.ac.in' },
+    { name: 'IIM Bangalore - PGP Management', maxRank: 900, cutoff: '99.2+ Percentile', minPercentile: 99.2, location: 'Bengaluru, KA', avgPackage: '₹33 LPA', link: 'https://www.iimb.ac.in' },
+    { name: 'FMS Delhi - MBA Finance', maxRank: 1500, cutoff: '98.8+ Percentile', minPercentile: 98.8, location: 'New Delhi', avgPackage: '₹32 LPA', link: 'https://www.fms.edu' }
   ],
   clat: [
-    { name: 'NLSIU Bengaluru - BA LLB (Hons)', chance: 'Target Match (75%)', cutoff: 'Rank 1 - 110', location: 'Bengaluru, KA', avgPackage: '₹22 LPA', link: 'https://nls.ac.in' },
-    { name: 'NALSAR Hyderabad - Corporate Law', chance: 'High Probability (90%)', cutoff: 'Rank 110 - 280', location: 'Hyderabad, TS', avgPackage: '₹20 LPA', link: 'https://nalsar.ac.in' }
+    { name: 'NLSIU Bengaluru - BA LLB (Hons)', maxRank: 110, cutoff: 'Rank 1 - 110', minPercentile: 99.5, location: 'Bengaluru, KA', avgPackage: '₹22 LPA', link: 'https://www.nls.ac.in' },
+    { name: 'NALSAR Hyderabad - Corporate Law', maxRank: 280, cutoff: 'Rank 110 - 280', minPercentile: 98.8, location: 'Hyderabad, TS', avgPackage: '₹20 LPA', link: 'https://www.nalsar.ac.in' }
   ]
+};
+
+const evaluateChance = (col, scoreInput) => {
+  const num = parseFloat(String(scoreInput || '').replace(/[^\d.]/g, ''));
+  if (Number.isNaN(num) || num <= 0) return 'Enter Rank / %ile';
+  // Values <= 100 are treated as Percentile; > 100 treated as All India Rank
+  if (num <= 100) {
+    if (num >= col.minPercentile + 0.3) return 'Safety / High (94%)';
+    if (num >= col.minPercentile - 0.5) return 'Target Match (75%)';
+    if (num >= col.minPercentile - 3) return 'Moderate Reach (48%)';
+    return 'Ambitious Reach (<25%)';
+  }
+  if (num <= col.maxRank * 0.85) return 'High Probability (92%)';
+  if (num <= col.maxRank * 1.15) return 'Target Match (75%)';
+  return 'Reach / Ambitious (35%)';
 };
 
 const CollegeCutoffPredictor = ({ darkMode, onClose }) => {
   const [examKey, setExamKey] = useState('jee');
   const [userScore, setUserScore] = useState('98.5');
 
-  const list = SAMPLE_PREDICTIONS[examKey] || SAMPLE_PREDICTIONS.jee;
+  const rawList = SAMPLE_PREDICTIONS[examKey] || SAMPLE_PREDICTIONS.jee;
+  const list = rawList.map(col => ({ ...col, chance: evaluateChance(col, userScore) }));
 
   return (
     <div className={`p-6 sm:p-8 rounded-3xl border ${

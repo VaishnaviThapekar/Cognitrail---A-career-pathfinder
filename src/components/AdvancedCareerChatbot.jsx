@@ -26,10 +26,14 @@ const AdvancedCareerChatbot = ({ darkMode, onClose }) => {
     const [messages, setMessages] = useState(() => {
         try {
             const saved = localStorage.getItem(STORAGE_KEY);
-            return saved ? JSON.parse(saved) : [defaultWelcome];
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            }
         } catch {
-            return [defaultWelcome];
+            // fallback to default
         }
+        return [defaultWelcome];
     });
 
     const [input, setInput] = useState('');
@@ -134,7 +138,7 @@ const AdvancedCareerChatbot = ({ darkMode, onClose }) => {
                 id: `bot_${Date.now()}`,
                 type: 'bot',
                 text: response,
-                suggestions: generateSuggestions(activeFeature, textToSend)
+                suggestions: generateSuggestions(activeFeature)
             };
 
             setMessages(prev => [...prev, botMessage]);
@@ -173,37 +177,28 @@ const AdvancedCareerChatbot = ({ darkMode, onClose }) => {
     };
 
     const handleInterviewPrep = async (query) => {
-        if (query.toLowerCase().includes('software') || query.toLowerCase().includes('engineer')) {
-            return await interviewCoach.generateInterviewGuide('Software Engineer', '', '');
-        } else if (query.toLowerCase().includes('star') || query.toLowerCase().includes('behavioral')) {
-            return await interviewCoach.generateSTARAnswer(query, 'General engineering & leadership context');
-        } else {
-            return await interviewCoach.generateInterviewGuide('General Role', '', '');
+        if (query.toLowerCase().includes('star') || query.toLowerCase().includes('behavioral')) {
+            return await interviewCoach.generateSTARAnswer(query, 'Role & leadership context');
         }
+        return await interviewCoach.generateInterviewGuide(query, '', '');
     };
 
     const handleSalaryNegotiation = async (query) => {
-        if (query.toLowerCase().includes('negotiat') || query.toLowerCase().includes('offer')) {
-            return await salaryCoach.getSalaryStrategy('Software Engineer', 'India / Remote', '3-5 years');
-        } else {
-            return await salaryCoach.getSalaryStrategy('Professional Role', 'India', 'Entry-to-Mid level');
-        }
+        return await salaryCoach.getSalaryStrategy(query, 'India / Remote', '0-5 years');
     };
 
     const handleCareerTransition = async (query) => {
-        if (query.toLowerCase().includes('switch') || query.toLowerCase().includes('pivot')) {
-            return await careerCoach.planCareerTransition('Current Specialization', 'Target High-Growth Domain', '6-12 months');
-        } else {
-            return await careerCoach.recoverFromSetback('layoff', query);
+        if (query.toLowerCase().includes('layoff') || query.toLowerCase().includes('gap') || query.toLowerCase().includes('recover')) {
+            return await careerCoach.recoverFromSetback('career gap', query);
         }
+        return await careerCoach.planCareerTransition('Current Background', query, '6-12 months');
     };
 
     const handleMarketAnalysis = async (query) => {
         if (query.toLowerCase().includes('ai') || query.toLowerCase().includes('automation')) {
-            return await industryAnalyzer.analyzeAutomationImpact('Software Engineering & Operations', '');
-        } else {
-            return await industryAnalyzer.getEmergingCareers('2025-2027', []);
+            return await industryAnalyzer.analyzeAutomationImpact(query, '');
         }
+        return await industryAnalyzer.jobMarketOutlook(query, '2026-2030');
     };
 
     const getOfflineFallbackAdvice = (feature, userQuery) => {
@@ -460,7 +455,9 @@ const AdvancedCareerChatbot = ({ darkMode, onClose }) => {
                             ? darkMode
                                 ? 'bg-white text-black hover:bg-zinc-200'
                                 : 'bg-black text-white hover:bg-zinc-800'
-                            : 'bg-zinc-800 text-zinc-500 cursor-not-allowed border border-zinc-700'
+                            : darkMode
+                                ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed border border-zinc-700'
+                                : 'bg-zinc-200 text-zinc-400 cursor-not-allowed border border-zinc-300'
                             }`}
                     >
                         <Send className="w-4 h-4" />

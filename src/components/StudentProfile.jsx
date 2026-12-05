@@ -1,19 +1,39 @@
-import React, { useState } from 'react';
-import { X, User, Mail, GraduationCap, Award, Target, Save, Trash2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, User, Save, Trash2 } from 'lucide-react';
 
 export default function StudentProfile({ onClose, darkMode }) {
     const [profile, setProfile] = useState(() => {
         try {
             const saved = localStorage.getItem('studentProfile');
-            return saved ? JSON.parse(saved) : { name: '', email: '', education: '', skills: '', careerGoal: '' };
+            const parsed = saved ? JSON.parse(saved) : null;
+            return parsed && typeof parsed === 'object'
+                ? parsed
+                : { name: '', email: '', education: '', skills: '', careerGoal: '' };
         } catch {
             return { name: '', email: '', education: '', skills: '', careerGoal: '' };
         }
     });
+    const [errorMsg, setErrorMsg] = useState('');
+
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape' && onClose) onClose();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [onClose]);
 
     const handleSave = () => {
-        localStorage.setItem('studentProfile', JSON.stringify(profile));
-        alert('Profile saved locally.');
+        if (profile.email && !/\S+@\S+\.\S+/.test(profile.email)) {
+            setErrorMsg('Please enter a valid email address.');
+            return;
+        }
+        setErrorMsg('');
+        try {
+            localStorage.setItem('studentProfile', JSON.stringify(profile));
+        } catch (e) {
+            console.warn('Could not persist studentProfile', e);
+        }
         onClose();
     };
 
@@ -104,6 +124,10 @@ export default function StudentProfile({ onClose, darkMode }) {
                     </div>
                 </div>
 
+                {errorMsg && (
+                    <p className="mt-3 text-xs font-semibold text-red-500">{errorMsg}</p>
+                )}
+
                 <div className="mt-6 flex gap-2">
                     <button 
                         onClick={handleSave} 
@@ -115,7 +139,15 @@ export default function StudentProfile({ onClose, darkMode }) {
                         <span>Save Profile</span>
                     </button>
                     <button 
-                        onClick={() => { localStorage.removeItem('studentProfile'); setProfile({ name: '', email: '', education: '', skills: '', careerGoal: '' }); }} 
+                        onClick={() => {
+                            try {
+                                localStorage.removeItem('studentProfile');
+                            } catch {
+                                // ignore
+                            }
+                            setErrorMsg('');
+                            setProfile({ name: '', email: '', education: '', skills: '', careerGoal: '' });
+                        }} 
                         className={`px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider border flex items-center justify-center gap-1.5 transition-all btn-interactive ${
                             darkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white' : 'bg-zinc-100 border-zinc-200 text-zinc-700 hover:bg-zinc-200'
                         }`}

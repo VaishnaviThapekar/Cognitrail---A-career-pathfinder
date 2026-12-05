@@ -61,7 +61,7 @@ export default function InterviewSimulator({ onClose, darkMode }) {
             setCurrentIdx(currentIdx + 1);
         } else {
             setSessionComplete(true);
-            if (addPoints) addPoints(100, 'Completed AI Mock Interview Session');
+            if (addPoints) addPoints(100);
         }
     };
 
@@ -117,8 +117,10 @@ export default function InterviewSimulator({ onClose, darkMode }) {
                         type="text"
                         value={role}
                         onChange={(e) => setRole(e.target.value)}
+                        disabled={questions.length > 0 && !sessionComplete}
+                        title={questions.length > 0 && !sessionComplete ? 'Reset or finish session to change target role' : 'Target Role'}
                         placeholder="Target Role (e.g. Software Engineer, Data Analyst)"
-                        className={`flex-1 p-3 rounded-xl border font-medium text-sm outline-none transition-all ${
+                        className={`flex-1 p-3 rounded-xl border font-medium text-sm outline-none transition-all disabled:opacity-60 ${
                             darkMode 
                                 ? 'bg-zinc-900 border-zinc-800 text-white placeholder-zinc-500 focus:border-zinc-400' 
                                 : 'bg-zinc-50 border-zinc-200 text-black placeholder-zinc-400 focus:border-black'

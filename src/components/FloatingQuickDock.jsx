@@ -213,7 +213,7 @@ export default function FloatingQuickDock({
   ];
 
   return (
-    <div ref={dockRef} className="fixed bottom-6 right-6 z-50 flex flex-col items-end pointer-events-none">
+    <div ref={dockRef} className="fixed bottom-6 right-6 z-40 flex flex-col items-end pointer-events-none">
       {/* Expanded Dock Menu Items */}
       {isOpen && (
         <div className="flex flex-col items-end space-y-2.5 mb-3 pointer-events-auto transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 max-h-[calc(100vh-120px)] overflow-y-auto pr-1 no-scrollbar">

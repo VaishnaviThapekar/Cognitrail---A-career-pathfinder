@@ -137,6 +137,14 @@ export const GamificationDashboard = ({ darkMode, onClose }) => {
 
     const nextLevel = LEVELS.find(l => l.level === currentLevel.level + 1);
 
+    React.useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape' && onClose) onClose();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [onClose]);
+
     return (
         <div className={`fixed inset-0 z-50 overflow-y-auto animate-fade-in ${
             darkMode ? 'bg-black/80 backdrop-blur-md' : 'bg-black/40 backdrop-blur-md'
@@ -310,7 +318,7 @@ const AchievementCard = ({ achievement, unlocked, darkMode }) => {
     const handleShare = () => {
         const text = `🏆 I just unlocked the '${achievement.name}' achievement on Cognitrail - A Career Pathfinder! Check it out!`;
         const url = window.location.href;
-        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
     };
 
     return (

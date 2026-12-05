@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Upload, FileText, CheckCircle, AlertTriangle, Sparkles, X, Award, Briefcase } from 'lucide-react';
 import { resumeAnalyzer } from '../services/resumeAnalyzer';
 
@@ -8,6 +8,14 @@ export default function ResumeUploader({ onClose, darkMode }) {
     const [analysis, setAnalysis] = useState(null);
     const [loading, setLoading] = useState(false);
     const [targetRole, setTargetRole] = useState('Software Engineer');
+    const isMountedRef = useRef(true);
+
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+        };
+    }, []);
 
     // Keyboard Escape key listener
     useEffect(() => {
@@ -21,32 +29,49 @@ export default function ResumeUploader({ onClose, darkMode }) {
     }, [onClose]);
 
     const handleFileChange = (e) => {
-        const file = e.target.files[0];
+        const file = e.target.files?.[0];
         if (!file) return;
         setFileName(file.name);
 
         const reader = new FileReader();
         reader.onload = (event) => {
-            setFileText(event.target.result);
+            if (isMountedRef.current) {
+                setFileText(String(event.target?.result || ''));
+            }
+        };
+        reader.onerror = () => {
+            if (isMountedRef.current) {
+                alert('Failed to read the selected file. Please try another .txt/.md file or paste directly.');
+            }
         };
         reader.readAsText(file);
+        e.target.value = '';
     };
 
     const handleAnalyze = async () => {
         if (!fileText.trim()) return alert('Please upload a resume file or paste your resume content.');
         setLoading(true);
 
-        const extracted = resumeAnalyzer.extractSkillsAndMatch(fileText);
-        const aiResult = await resumeAnalyzer.analyzeResume(fileText, targetRole, '0-2');
+        try {
+            const extracted = resumeAnalyzer.extractSkillsAndMatch(fileText);
+            const aiResult = await resumeAnalyzer.analyzeResume(fileText, targetRole, '0-2');
 
-        setAnalysis({
-            score: extracted.score,
-            detectedSkills: extracted.detectedSkills,
-            wordCount: extracted.wordCount,
-            aiFeedback: aiResult.analysis || resumeAnalyzer.getResumeOptimizationTips(),
-            targetRole
-        });
-        setLoading(false);
+            if (isMountedRef.current) {
+                setAnalysis({
+                    score: extracted.score,
+                    detectedSkills: extracted.detectedSkills,
+                    wordCount: extracted.wordCount,
+                    aiFeedback: aiResult.analysis || resumeAnalyzer.getResumeOptimizationTips(),
+                    targetRole
+                });
+            }
+        } catch (err) {
+            console.error('Resume analysis error:', err);
+        } finally {
+            if (isMountedRef.current) {
+                setLoading(false);
+            }
+        }
     };
 
     return (

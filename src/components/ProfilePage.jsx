@@ -7,11 +7,18 @@ import {
 
 const ProfilePage = ({ userProfile, setUserProfile, onClose, darkMode, savedCareers }) => {
   const [editing, setEditing] = useState(false);
-  const [formData, setFormData] = useState(userProfile);
+  const [formData, setFormData] = useState(() => ({
+    name: userProfile?.name || 'Student Explorer',
+    grade: userProfile?.grade || 'Learner',
+    location: userProfile?.location || 'India',
+    email: userProfile?.email || '',
+    profileComplete: userProfile?.profileComplete || 85,
+    ...userProfile
+  }));
   const [activeTab, setActiveTab] = useState('overview'); // overview, journey, achievements
 
   const handleSave = () => {
-    setUserProfile(formData);
+    setUserProfile?.(formData);
     setEditing(false);
   };
 

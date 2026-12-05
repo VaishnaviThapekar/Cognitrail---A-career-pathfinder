@@ -1,5 +1,6 @@
 // Interview Preparation Service
 // Provides AI-powered interview coaching and preparation strategies
+import { callAICompletion } from './aiClient.js';
 
 class InterviewPreparationCoach {
     /**
@@ -158,13 +159,14 @@ Make them customizable but professional.`;
      * Analyze interview performance
      */
     async getInterviewFeedback(yourAnswer, question, expectedCompetencies = []) {
+        const safeCompetencies = Array.isArray(expectedCompetencies) ? expectedCompetencies : [];
         const query = `Provide detailed interview feedback on my answer:
 
-Question: ${question}
+Question: ${question || 'General interview question'}
 
-My Answer: ${yourAnswer}
+My Answer: ${yourAnswer || ''}
 
-${expectedCompetencies.length > 0 ? `Expected Competencies: ${expectedCompetencies.join(', ')}` : ''}
+${safeCompetencies.length > 0 ? `Expected Competencies: ${safeCompetencies.join(', ')}` : ''}
 
 Evaluate:
 1. **Relevance** - Does it answer the question?
@@ -186,11 +188,6 @@ Evaluate:
      */
     async callAI(query) {
         try {
-            const provider = import.meta.env.VITE_AI_PROVIDER || 'openai';
-            const apiKey = provider === 'openai'
-                ? import.meta.env.VITE_OPENAI_API_KEY
-                : import.meta.env.VITE_GEMINI_API_KEY;
-
             const messages = [
                 {
                     role: 'system',
@@ -198,59 +195,14 @@ Evaluate:
                 },
                 {
                     role: 'user',
-                    content: query
+                    content: String(query || '')
                 }
             ];
-
-            if (provider === 'openai') {
-                return await this.callOpenAI(messages, apiKey);
-            } else if (provider === 'gemini') {
-                return await this.callGemini(messages, apiKey);
-            }
+            return await callAICompletion(messages, { temperature: 0.7, maxTokens: 2000 });
         } catch (error) {
             console.error('Interview Prep Error:', error);
             return this.getFallbackResponse();
         }
-    }
-
-    async callOpenAI(messages, apiKey) {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${apiKey}`
-            },
-            body: JSON.stringify({
-                model: 'gpt-4',
-                messages: messages,
-                temperature: 0.7,
-                max_tokens: 2000
-            })
-        });
-
-        if (!response.ok) throw new Error('OpenAI API failed');
-        const data = await response.json();
-        return data.choices[0].message.content;
-    }
-
-    async callGemini(messages, apiKey) {
-        const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`,
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: messages.map(msg => ({
-                        role: msg.role === 'user' ? 'user' : 'model',
-                        parts: [{ text: msg.content }]
-                    }))
-                })
-            }
-        );
-
-        if (!response.ok) throw new Error('Gemini API failed');
-        const data = await response.json();
-        return data.candidates[0].content.parts[0].text;
     }
 
     getFallbackResponse() {
@@ -284,7 +236,7 @@ Evaluate:
      * Get mock interview questions for interactive session
      */
     getMockQuestionsForRole(role = 'Software Engineer') {
-        const roleLower = role.toLowerCase();
+        const roleLower = typeof role === 'string' ? role.toLowerCase() : 'software engineer';
         if (roleLower.includes('data') || roleLower.includes('analyst') || roleLower.includes('scientist')) {
             return [
                 { id: 1, type: 'Behavioral', question: 'Tell me about a complex dataset you analyzed. What insights did you uncover and how did you present them?' },
@@ -311,9 +263,18 @@ Evaluate:
      * Evaluate user answer locally when API is offline
      */
     evaluateAnswerLocally(questionText, userResponse) {
-        const wordCount = userResponse.trim().split(/\s+/).length;
+        const trimmed = typeof userResponse === 'string' ? userResponse.trim() : '';
+        if (!trimmed) {
+            return {
+                score: 0,
+                starFeedback: ['No response provided yet.'],
+                improvements: ['Provide a structured STAR response (Situation, Task, Action, Result) to receive feedback.']
+            };
+        }
 
-        let score = 70;
+        const wordCount = trimmed.split(/\s+/).length;
+
+        let score = 60;
         let starFeedback = [];
         let tips = [];
 
@@ -323,9 +284,11 @@ Evaluate:
         } else if (wordCount > 40) {
             score += 15;
             starFeedback.push('Good detail provided in setting up the context.');
+        } else {
+            score += 5;
         }
 
-        const textLower = userResponse.toLowerCase();
+        const textLower = trimmed.toLowerCase();
         if (textLower.includes('result') || textLower.includes('outcome') || textLower.includes('%') || textLower.includes('improved') || textLower.includes('reduced')) {
             score += 15;
             starFeedback.push('Great use of quantifiable results or outcomes!');
@@ -338,7 +301,7 @@ Evaluate:
             starFeedback.push('Clear logical structure demonstrated.');
         }
 
-        const finalScore = Math.min(95, Math.max(45, score));
+        const finalScore = Math.min(95, Math.max(25, score));
         return {
             score: finalScore,
             starFeedback: starFeedback.length ? starFeedback : ['Response addresses the core question clearly.'],

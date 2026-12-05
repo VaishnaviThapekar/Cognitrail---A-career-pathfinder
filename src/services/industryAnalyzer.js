@@ -1,5 +1,6 @@
 // Industry Trends & Market Analysis Service
 // Provides AI-powered insights on job market, industry trends, and future predictions
+import { callAICompletion } from './aiClient.js';
 
 class IndustryAnalyzer {
     /**
@@ -8,7 +9,7 @@ class IndustryAnalyzer {
     async analyzeIndustry(industry, subSpecialty = '') {
         const query = `Provide comprehensive industry analysis for ${industry}${subSpecialty ? ` - ${subSpecialty}` : ''}:
 
-Current Analysis (2024-2026):
+Current Analysis (2026-2028):
 1. **Market Size & Growth** - Current and projected
 2. **Key Players** - Top companies to watch
 3. **Major Trends** - What's happening now
@@ -52,9 +53,10 @@ Include confidence levels and reasoning.`;
      * Get emerging careers to watch
      */
     async getEmergingCareers(timeline = 'next 2-3 years', interests = []) {
+        const safeInterests = Array.isArray(interests) ? interests : [];
         const query = `Identify emerging careers and high-growth opportunities (${timeline}):
 
-${interests.length > 0 ? `Interests: ${interests.join(', ')}` : ''}
+${safeInterests.length > 0 ? `Interests: ${safeInterests.join(', ')}` : ''}
 
 Show:
 1. **Emerging Roles** - New jobs being created
@@ -185,7 +187,7 @@ ${concern ? `My Concern: ${concern}` : ''}
 Analyze:
 1. **Recession Resilience** - Is this recession-proof?
 2. **Historical Patterns** - What happened in past recessions
-3. **Current Risk** - Right now in 2024-2025
+3. **Current Risk** - Right now in 2026-2027
 4. **Job Security** - Relative to other roles
 5. **Salary Impact** - Likely changes
 6. **Opportunity** - Hidden opportunities in downturn
@@ -204,11 +206,6 @@ Be honest about risks while providing actionable guidance.`;
      */
     async callAI(query) {
         try {
-            const provider = import.meta.env.VITE_AI_PROVIDER || 'openai';
-            const apiKey = provider === 'openai'
-                ? import.meta.env.VITE_OPENAI_API_KEY
-                : import.meta.env.VITE_GEMINI_API_KEY;
-
             const messages = [
                 {
                     role: 'system',
@@ -216,65 +213,20 @@ Be honest about risks while providing actionable guidance.`;
                 },
                 {
                     role: 'user',
-                    content: query
+                    content: String(query || '')
                 }
             ];
-
-            if (provider === 'openai') {
-                return await this.callOpenAI(messages, apiKey);
-            } else if (provider === 'gemini') {
-                return await this.callGemini(messages, apiKey);
-            }
+            return await callAICompletion(messages, { temperature: 0.7, maxTokens: 2000 });
         } catch (error) {
             console.error('Industry Analysis Error:', error);
             return this.getFallbackResponse();
         }
     }
 
-    async callOpenAI(messages, apiKey) {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${apiKey}`
-            },
-            body: JSON.stringify({
-                model: 'gpt-4',
-                messages: messages,
-                temperature: 0.7,
-                max_tokens: 2000
-            })
-        });
-
-        if (!response.ok) throw new Error('OpenAI API failed');
-        const data = await response.json();
-        return data.choices[0].message.content;
-    }
-
-    async callGemini(messages, apiKey) {
-        const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`,
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: messages.map(msg => ({
-                        role: msg.role === 'user' ? 'user' : 'model',
-                        parts: [{ text: msg.content }]
-                    }))
-                })
-            }
-        );
-
-        if (!response.ok) throw new Error('Gemini API failed');
-        const data = await response.json();
-        return data.candidates[0].content.parts[0].text;
-    }
-
     getFallbackResponse() {
         return `📊 **Market Research Resources:**
 
-**Growing Industries (2024-2026):**
+**Growing Industries (2026-2030):**
 ✅ AI/Machine Learning
 ✅ Cloud Computing & DevOps
 ✅ Cybersecurity

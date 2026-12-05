@@ -109,7 +109,7 @@ const CareerNewsFeed = ({ darkMode }) => {
                 setUsingMockData(false);
                 alert('✅ News refreshed successfully!');
             } else {
-                alert('⚠️ Unable to fetch fresh news. Using cached data.');
+                alert('⚠️ Live feed unavailable right now. Showing previously loaded updates.');
             }
         } catch {
             alert('❌ Failed to refresh news.');
@@ -124,18 +124,21 @@ const CareerNewsFeed = ({ darkMode }) => {
             filtered = filtered.filter(item => item.category === selectedCategory);
         }
         if (searchQuery) {
+            const q = searchQuery.toLowerCase().trim();
             filtered = filtered.filter(item =>
-                item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                item.summary.toLowerCase().includes(searchQuery.toLowerCase())
+                (item?.title || '').toLowerCase().includes(q) ||
+                (item?.summary || '').toLowerCase().includes(q)
             );
         }
         setFilteredNews(filtered);
     }, [selectedCategory, searchQuery, news]);
 
     const getTimeAgo = (dateString) => {
+        if (!dateString) return 'Recent';
         const date = new Date(dateString);
+        if (Number.isNaN(date.getTime())) return 'Recent';
         const now = new Date();
-        const diffDays = Math.ceil(Math.abs(now - date) / (1000 * 60 * 60 * 24));
+        const diffDays = Math.floor(Math.abs(now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
         if (diffDays === 0) return 'Today';
         if (diffDays === 1) return 'Yesterday';
         if (diffDays < 7) return `${diffDays} days ago`;
@@ -148,13 +151,18 @@ const CareerNewsFeed = ({ darkMode }) => {
 
     const handleShare = (newsItem) => {
         const shareText = `${newsItem.title}\n\n${newsItem.summary}\n\nSource: ${newsItem.source}`;
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(shareText);
-            alert(`"${newsItem.title}" copied to clipboard!`);
+        if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(shareText)
+                .then(() => alert(`"${newsItem.title}" copied to clipboard!`))
+                .catch(() => {});
         }
     };
 
     const handleRead = (newsItem) => {
+        if (newsItem?.url && /^https?:\/\//i.test(newsItem.url)) {
+            window.open(newsItem.url, '_blank', 'noopener,noreferrer');
+            return;
+        }
         alert(`📰 ${newsItem.title}\n\n${newsItem.summary}\n\nSource: ${newsItem.source}\nDate: ${getTimeAgo(newsItem.date)}`);
     };
 
@@ -243,74 +251,88 @@ const CareerNewsFeed = ({ darkMode }) => {
             </div>
 
             {/* News Cards Grid */}
-            <div className="grid md:grid-cols-2 gap-6">
-                {filteredNews.slice(0, displayCount).map(item => {
-                    const isBookmarked = bookmarkedItems.includes(item.id);
+            {filteredNews.length > 0 ? (
+                <div className="grid md:grid-cols-2 gap-6">
+                    {filteredNews.slice(0, displayCount).map(item => {
+                        const isBookmarked = bookmarkedItems.includes(item.id);
 
-                    return (
-                        <div
-                            key={item.id}
-                            className={`rounded-3xl p-6 border transition-all hover-lift flex flex-col justify-between ${darkMode
-                                ? 'bg-[#121215] border-zinc-800 hover:border-zinc-600'
-                                : 'bg-white border-zinc-200 hover:border-zinc-400 shadow-sm'
-                                }`}
-                        >
-                            <div>
-                                <div className="flex items-start justify-between mb-3">
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-2xl">{item.image}</span>
-                                        <span className={`text-[10px] uppercase font-bold px-2.5 py-1 rounded-full border ${darkMode ? 'bg-zinc-900 border-zinc-700 text-zinc-300' : 'bg-zinc-100 border-zinc-300 text-zinc-800'}`}>
-                                            {item.category}
-                                        </span>
+                        return (
+                            <div
+                                key={item.id}
+                                className={`rounded-3xl p-6 border transition-all hover-lift flex flex-col justify-between ${darkMode
+                                    ? 'bg-[#121215] border-zinc-800 hover:border-zinc-600'
+                                    : 'bg-white border-zinc-200 hover:border-zinc-400 shadow-sm'
+                                    }`}
+                            >
+                                <div>
+                                    <div className="flex items-start justify-between mb-3">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-2xl">{item.image}</span>
+                                            <span className={`text-[10px] uppercase font-bold px-2.5 py-1 rounded-full border ${darkMode ? 'bg-zinc-900 border-zinc-700 text-zinc-300' : 'bg-zinc-100 border-zinc-300 text-zinc-800'}`}>
+                                                {item.category}
+                                            </span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleBookmark(item.id)}
+                                            className={`p-1.5 rounded-lg border btn-interactive ${isBookmarked
+                                                ? (darkMode ? 'bg-white text-black' : 'bg-black text-white')
+                                                : (darkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-500' : 'bg-zinc-100 border-zinc-200 text-zinc-500')
+                                                }`}
+                                        >
+                                            <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
+                                        </button>
                                     </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleBookmark(item.id)}
-                                        className={`p-1.5 rounded-lg border btn-interactive ${isBookmarked
-                                            ? (darkMode ? 'bg-white text-black' : 'bg-black text-white')
-                                            : (darkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-500' : 'bg-zinc-100 border-zinc-200 text-zinc-500')
-                                            }`}
-                                    >
-                                        <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
-                                    </button>
+
+                                    <h3 className={`text-base font-black mb-2 transition-colors ${darkMode ? 'text-white' : 'text-black'}`}>
+                                        {item.title}
+                                    </h3>
+
+                                    <p className={`text-xs leading-relaxed mb-4 line-clamp-2 ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                                        {item.summary}
+                                    </p>
                                 </div>
 
-                                <h3 className={`text-base font-black mb-2 transition-colors ${darkMode ? 'text-white' : 'text-black'}`}>
-                                    {item.title}
-                                </h3>
-
-                                <p className={`text-xs leading-relaxed mb-4 line-clamp-2 ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                                    {item.summary}
-                                </p>
-                            </div>
-
-                            <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
-                                <div className="flex items-center gap-3 text-zinc-500 text-[11px]">
-                                    <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{getTimeAgo(item.date)}</span>
-                                    <span>•</span>
-                                    <span>{item.source}</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleShare(item)}
-                                        className={`p-1.5 rounded-lg border btn-interactive ${darkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white' : 'bg-zinc-100 border-zinc-200 text-zinc-600 hover:text-black'}`}
-                                    >
-                                        <Share2 className="w-3 h-3" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleRead(item)}
-                                        className={`px-3 py-1 rounded-lg font-bold border btn-interactive text-xs ${darkMode ? 'bg-zinc-900 border-zinc-700 text-white hover:bg-white hover:text-black' : 'bg-black text-white hover:bg-zinc-800'}`}
-                                    >
-                                        Read
-                                    </button>
+                                <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
+                                    <div className="flex items-center gap-3 text-zinc-500 text-[11px]">
+                                        <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{getTimeAgo(item.date)}</span>
+                                        <span>•</span>
+                                        <span>{item.source}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleShare(item)}
+                                            className={`p-1.5 rounded-lg border btn-interactive ${darkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white' : 'bg-zinc-100 border-zinc-200 text-zinc-600 hover:text-black'}`}
+                                        >
+                                            <Share2 className="w-3 h-3" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleRead(item)}
+                                            className={`px-3 py-1 rounded-lg font-bold border btn-interactive text-xs ${darkMode ? 'bg-zinc-900 border-zinc-700 text-white hover:bg-white hover:text-black' : 'bg-black text-white hover:bg-zinc-800'}`}
+                                        >
+                                            Read
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    );
-                })}
-            </div>
+                        );
+                    })}
+                </div>
+            ) : (
+                <div className={`p-10 rounded-3xl border text-center ${darkMode ? 'bg-[#121215] border-zinc-800 text-zinc-400' : 'bg-white border-zinc-200 text-zinc-600'}`}>
+                    <Newspaper className="w-10 h-10 mx-auto mb-3 opacity-60" />
+                    <p className="text-sm font-bold mb-2">No news articles match "{searchQuery}"</p>
+                    <button
+                        type="button"
+                        onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold ${darkMode ? 'bg-white text-black' : 'bg-black text-white'}`}
+                    >
+                        Reset News Filters
+                    </button>
+                </div>
+            )}
 
             {filteredNews.length > displayCount && (
                 <div className="text-center pt-4">

@@ -61,7 +61,8 @@ function App() {
   const [savedCareers, setSavedCareers] = useState(() => {
     try {
       const stored = localStorage.getItem('cognitrail_saved_careers');
-      return stored ? JSON.parse(stored) : [];
+      const parsed = stored ? JSON.parse(stored) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
@@ -92,6 +93,8 @@ function App() {
   const [showResumeBuilder, setShowResumeBuilder] = useState(false);
   const [chosenTargetCareerGoal, setChosenTargetCareerGoal] = useState(null);
   const [selectedCareerForReadiness, setSelectedCareerForReadiness] = useState(null);
+  const [selectedCareerForSalary, setSelectedCareerForSalary] = useState(null);
+  const [selectedCareerForSkills, setSelectedCareerForSkills] = useState(null);
   const [infoModalContent, setInfoModalContent] = useState(null);
   const [activeDomainFilter, setActiveDomainFilter] = useState('all');
 
@@ -113,9 +116,18 @@ function App() {
     }
   }, [savedCareers]);
 
+  const handleOpenLearningPanel = (career) => {
+    if (career) setChosenTargetCareerGoal(career);
+    if (!isAuthRef.current) {
+      setShowAuthModal(true);
+      return;
+    }
+    setShowLearningPanel(true);
+  };
+
   useEffect(() => {
     window.openSkillGap = (c) => {
-      if (c) setSelectedCareer(c);
+      if (c) setSelectedCareerForSkills(c);
       setShowSkillsAnalyzer(true);
     };
     window.openQuiz = () => setShowQuiz(true);
@@ -131,16 +143,12 @@ function App() {
     window.openPredictor = () => setShowPredictor(true);
     window.openDecisionMatrix = () => setShowDecisionMatrix(true);
     window.openFreeCourses = () => setShowFreeCourses(true);
-    window.openLearningPanel = (career) => {
-      if (career) setChosenTargetCareerGoal(career);
-      if (!isAuthRef.current) {
-        setShowAuthModal(true);
-        return;
-      }
-      setShowLearningPanel(true);
-    };
+    window.openLearningPanel = (career) => handleOpenLearningPanel(career);
     window.openRoadmap = () => setShowRoadmapBuilder(true);
-    window.openSalary = () => setShowSalaryCalculator(true);
+    window.openSalary = (c) => {
+      if (c) setSelectedCareerForSalary(c);
+      setShowSalaryCalculator(true);
+    };
     window.openExams = () => setShowExamTracker(true);
     window.openMentors = () => setShowAlumniConnect(true);
     window.openScholarships = () => setShowScholarshipFinder(true);
@@ -183,13 +191,28 @@ function App() {
     setDarkMode(!darkMode);
   };
 
+  const handleSavedCareersChange = (careersOrUpdater) => {
+    setSavedCareers((prev) => {
+      const next = typeof careersOrUpdater === 'function' ? careersOrUpdater(prev) : careersOrUpdater;
+      const safeNext = Array.isArray(next) ? next : [];
+      if (safeNext.length > prev.length) {
+        trackCareerSaved();
+      }
+      return safeNext;
+    });
+  };
+
   const handleGoHome = () => {
     setSelectedDomain(null);
     setSelectedSubField(null);
     setSelectedCareer(null);
     setShowProfile(false);
+    setShowAuthModal(false);
     setShowQuiz(false);
     setShowNews(false);
+    setShowChatbot(false);
+    setShowAdvancedChatbot(false);
+    setShowGamification(false);
     setShowComparison(false);
     setShowCollegeFinder(false);
     setShowSkillsAnalyzer(false);
@@ -197,6 +220,18 @@ function App() {
     setShowResumeUploader(false);
     setShowStudentProfile(false);
     setShowInterviewSimulator(false);
+    setShowSalaryCalculator(false);
+    setShowExamTracker(false);
+    setShowReadinessScorecard(false);
+    setShowAlumniConnect(false);
+    setShowScholarshipFinder(false);
+    setShowMockInterview(false);
+    setShowCloudSync(false);
+    setShowPredictor(false);
+    setShowDecisionMatrix(false);
+    setShowFreeCourses(false);
+    setShowLearningPanel(false);
+    setShowResumeBuilder(false);
     setInfoModalContent(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -331,15 +366,7 @@ function App() {
         />
       )}
 
-      {/* Auth Modal */}
-      {showAuthModal && (
-        <AuthModal
-          isOpen={showAuthModal}
-          onClose={() => setShowAuthModal(false)}
-          darkMode={darkMode}
-          initialMode="signin"
-        />
-      )}
+      {/* Auth Modal rendered below so it layers cleanly if triggered inside another modal */}
 
       {showResumeUploader && (
         <ResumeUploader onClose={() => setShowResumeUploader(false)} darkMode={darkMode} />
@@ -354,7 +381,14 @@ function App() {
       )}
 
       {showSalaryCalculator && (
-        <SalaryCalculatorModal onClose={() => setShowSalaryCalculator(false)} darkMode={darkMode} />
+        <SalaryCalculatorModal
+          onClose={() => {
+            setShowSalaryCalculator(false);
+            setSelectedCareerForSalary(null);
+          }}
+          darkMode={darkMode}
+          initialCareerName={selectedCareerForSalary?.name}
+        />
       )}
 
       {showExamTracker && (
@@ -363,6 +397,7 @@ function App() {
 
       {showReadinessScorecard && (
         <ReadinessScorecardModal
+          key={selectedCareerForReadiness?.name || 'default'}
           onClose={() => {
             setShowReadinessScorecard(false);
             setSelectedCareerForReadiness(null);
@@ -394,7 +429,7 @@ function App() {
             onOpenPredictor={() => setShowPredictor(true)}
             onOpenDecisionMatrix={() => setShowDecisionMatrix(true)}
             onOpenFreeCourses={() => setShowFreeCourses(true)}
-            onOpenLearningPanel={() => setShowLearningPanel(true)}
+            onOpenLearningPanel={() => handleOpenLearningPanel()}
             onOpenResumeBuilder={() => setShowResumeBuilder(true)}
           />
 
@@ -406,6 +441,14 @@ function App() {
                 <HeroSection
                   darkMode={darkMode}
                   onStartQuiz={() => setShowQuiz(true)}
+                  onSearch={(q) => {
+                    setSearchQuery(q);
+                    setActiveDomainFilter('all');
+                    setTimeout(() => {
+                      const el = document.getElementById('domains');
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }, 50);
+                  }}
                 />
 
                 {/* How Cognitrail Works */}
@@ -607,7 +650,7 @@ function App() {
                         {searchQuery && (
                           <button
                             onClick={() => setSearchQuery('')}
-                            className="p-1 rounded-lg text-zinc-400 hover:text-white"
+                            className={`p-1 rounded-lg transition-colors ${darkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-[#051C3E]'}`}
                             title="Clear search"
                           >
                             <X className="w-4 h-4" />
@@ -697,11 +740,7 @@ function App() {
                               }}
                               darkMode={darkMode}
                               savedCareers={savedCareers}
-                              setSavedCareers={(careers) => {
-                                const isAdding = careers.length > savedCareers.length;
-                                if (isAdding) trackCareerSaved();
-                                setSavedCareers(careers);
-                              }}
+                              setSavedCareers={handleSavedCareersChange}
                             />
                           ))}
                         </div>
@@ -934,11 +973,7 @@ function App() {
                       }}
                       darkMode={darkMode}
                       savedCareers={savedCareers}
-                      setSavedCareers={(careers) => {
-                        const isAdding = careers.length > savedCareers.length;
-                        if (isAdding) trackCareerSaved();
-                        setSavedCareers(careers);
-                      }}
+                      setSavedCareers={handleSavedCareersChange}
                     />
                   ))}
                 </div>
@@ -957,11 +992,7 @@ function App() {
                 trackCareerExplored();
               }}
               savedCareers={savedCareers}
-              setSavedCareers={(careers) => {
-                const isAdding = careers.length > savedCareers.length;
-                if (isAdding) trackCareerSaved();
-                setSavedCareers(careers);
-              }}
+              setSavedCareers={handleSavedCareersChange}
             />
           )}
 
@@ -1176,8 +1207,12 @@ function App() {
       {/* Skills Gap Analyzer Modal */}
       {showSkillsAnalyzer && (
         <SkillsGapAnalyzer
-          onClose={() => setShowSkillsAnalyzer(false)}
+          onClose={() => {
+            setShowSkillsAnalyzer(false);
+            setSelectedCareerForSkills(null);
+          }}
           darkMode={darkMode}
+          initialCareer={selectedCareerForSkills}
         />
       )}
 
@@ -1204,7 +1239,7 @@ function App() {
               </div>
               <button
                 onClick={() => setInfoModalContent(null)}
-                className="p-2 rounded-xl text-zinc-400 hover:text-white"
+                className={`p-2 rounded-xl transition-colors ${darkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-black'}`}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1251,6 +1286,11 @@ function App() {
         <CloudSyncModal
           onClose={() => setShowCloudSync(false)}
           darkMode={darkMode}
+          onDataRestored={(restored) => {
+            if (Array.isArray(restored?.savedCareers)) {
+              setSavedCareers(restored.savedCareers);
+            }
+          }}
         />
       )}
 
@@ -1281,6 +1321,7 @@ function App() {
       {/* Personalized Learning Panel Dashboard */}
       {showLearningPanel && (
         <LearningPanelDashboard
+          key={chosenTargetCareerGoal?.name || 'default'}
           onClose={() => setShowLearningPanel(false)}
           darkMode={darkMode}
           chosenCareer={chosenTargetCareerGoal}
@@ -1303,6 +1344,16 @@ function App() {
         />
       )}
 
+      {/* Auth Modal (always above secondary modals) */}
+      {showAuthModal && (
+        <AuthModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          darkMode={darkMode}
+          initialMode="signin"
+        />
+      )}
+
       {/* Floating Quick Action Speed Dial Dock */}
       <FloatingQuickDock
         onOpenQuiz={() => setShowQuiz(true)}
@@ -1319,7 +1370,7 @@ function App() {
         onOpenPredictor={() => setShowPredictor(true)}
         onOpenDecisionMatrix={() => setShowDecisionMatrix(true)}
         onOpenFreeCourses={() => setShowFreeCourses(true)}
-        onOpenLearningPanel={() => setShowLearningPanel(true)}
+        onOpenLearningPanel={() => handleOpenLearningPanel()}
         onOpenResumeBuilder={() => setShowResumeBuilder(true)}
       />
     </div>

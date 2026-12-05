@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   X, FileText, Download, Printer, Copy, Check, Sparkles, User, Mail,
   Phone, MapPin, Linkedin, Github, Globe, GraduationCap, Briefcase,
@@ -15,27 +15,59 @@ const RESUME_TEMPLATES = [
   { id: 'academic_cv', name: 'Academic & Research CV', desc: 'Detailed format emphasizing publications, college credentials & academic honors.' }
 ];
 
+const FALLBACK_CAREER = {
+  name: 'AI & Machine Learning Engineer',
+  domainName: 'Engineering & AI',
+  skills: ['Python', 'PyTorch', 'TensorFlow', 'Data Structures', 'Machine Learning', 'Git', 'SQL']
+};
+
 export default function AIResumePortfolioBuilderModal({ onClose, darkMode, initialCareer }) {
   const { user } = useAuth();
+  const copyTimerRef = useRef(null);
 
-  // Active target career for pre-population
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && onClose) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, [onClose]);
+
+  // Active target career for pre-population (guarded against null/malformed JSON)
   const activeCareer = useMemo(() => {
-    if (initialCareer && initialCareer.name) return initialCareer;
-    try {
-      const stored = localStorage.getItem('cognitrail_active_target_career');
-      return stored ? JSON.parse(stored) : {
-        name: 'AI & Machine Learning Engineer',
-        domainName: 'Engineering & AI',
-        skills: ['Python', 'PyTorch', 'TensorFlow', 'Data Structures', 'Machine Learning', 'Git', 'SQL']
-      };
-    } catch {
+    if (initialCareer && typeof initialCareer === 'object' && initialCareer.name) {
       return {
-        name: 'AI & Machine Learning Engineer',
-        domainName: 'Engineering & AI',
-        skills: ['Python', 'PyTorch', 'TensorFlow', 'Data Structures', 'Machine Learning', 'Git', 'SQL']
+        ...FALLBACK_CAREER,
+        ...initialCareer,
+        skills: Array.isArray(initialCareer.skills) && initialCareer.skills.length > 0
+          ? initialCareer.skills
+          : FALLBACK_CAREER.skills
       };
     }
+    try {
+      const stored = localStorage.getItem('cognitrail_active_target_career');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && typeof parsed === 'object' && typeof parsed.name === 'string' && parsed.name.trim()) {
+          return {
+            ...FALLBACK_CAREER,
+            ...parsed,
+            skills: Array.isArray(parsed.skills) && parsed.skills.length > 0
+              ? parsed.skills
+              : FALLBACK_CAREER.skills
+          };
+        }
+      }
+    } catch {
+      // ignore invalid JSON
+    }
+    return FALLBACK_CAREER;
   }, [initialCareer]);
+
+  const roleFirstWord = (activeCareer.name || 'Specialist').split(' ')[0] || 'Specialist';
 
   // Selected Template
   const [selectedTemplate, setSelectedTemplate] = useState('modern_tech');
@@ -51,21 +83,21 @@ export default function AIResumePortfolioBuilderModal({ onClose, darkMode, initi
     linkedin: 'linkedin.com/in/vaishnavi-ai',
     github: 'github.com/vaishnavi-dev',
     portfolioUrl: 'vaishnavi-portfolio.dev',
-    targetRole: activeCareer.name || 'AI & Machine Learning Engineer',
-    summary: `Motivated ${activeCareer.name} aspirant with strong analytical problem-solving capabilities, hands-on experience in ${activeCareer.skills ? activeCareer.skills.slice(0, 3).join(', ') : 'core technologies'}, and a passion for building scalable solutions.`,
+    targetRole: activeCareer.name,
+    summary: `Motivated ${activeCareer.name} aspirant with strong analytical problem-solving capabilities, hands-on experience in ${activeCareer.skills.slice(0, 3).join(', ')}, and a passion for building scalable solutions.`,
     education: [
       {
-        degree: activeCareer.education ? activeCareer.education.split('(')[0].trim() : 'B.Tech in Computer Science & Engineering',
+        degree: typeof activeCareer.education === 'string' ? activeCareer.education.split('(')[0].trim() : 'B.Tech in Computer Science & Engineering',
         institution: 'Indian Institute of Technology / Autonomous Tech College',
         gradYear: '2026',
         cgpa: '8.8 / 10.0'
       }
     ],
-    skills: activeCareer.skills && Array.isArray(activeCareer.skills) ? activeCareer.skills : ['Python', 'Data Structures', 'Machine Learning', 'Git', 'SQL', 'Problem Solving'],
+    skills: activeCareer.skills,
     newSkill: '',
     projects: [
       {
-        title: `End-to-End ${activeCareer.name.split(' ')[0]} Intelligence Platform`,
+        title: `End-to-End ${roleFirstWord} Intelligence Platform`,
         techStack: 'Python, PyTorch, React, REST API, Docker',
         desc: 'Developed and deployed a full-stack predictive application featuring automated data pipelines and sub-100ms latency inference.',
         githubUrl: 'github.com/user/ai-platform'
@@ -79,7 +111,7 @@ export default function AIResumePortfolioBuilderModal({ onClose, darkMode, initi
     ],
     experiences: [
       {
-        role: `${activeCareer.name.split(' ')[0]} Engineering Intern`,
+        role: `${roleFirstWord} Engineering Intern`,
         company: 'Cognitrail AI Labs',
         duration: 'May 2025 - Aug 2025',
         highlights: 'Collaborated with senior engineers to optimize model pipeline latency by 35%. Implemented automated unit test suites achieving 95%+ coverage.'
@@ -115,9 +147,10 @@ export default function AIResumePortfolioBuilderModal({ onClose, darkMode, initi
     if (formData.projects.length >= 2) score += 15;
     else suggestions.push('List at least 2 relevant portfolio projects with tech stacks.');
 
-    // Target role match in summary
-    if (formData.summary.toLowerCase().includes(formData.targetRole.toLowerCase())) score += 10;
-    else suggestions.push(`Mention your exact target role "${formData.targetRole}" in your summary.`);
+    // Target role match in summary (only award when targetRole is non-empty)
+    const trimmedRole = (formData.targetRole || '').trim().toLowerCase();
+    if (trimmedRole && formData.summary.toLowerCase().includes(trimmedRole)) score += 10;
+    else suggestions.push(`Mention your exact target role "${formData.targetRole || 'Target Role'}" in your summary.`);
 
     return {
       score: Math.min(100, score),
@@ -191,9 +224,15 @@ ${formData.experiences.map(x => `### ${x.role} - ${x.company} (${x.duration})\n$
 ${formData.certifications.map(c => `- ${c}`).join('\n')}
 `;
 
-    navigator.clipboard.writeText(markdown);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(markdown)
+        .then(() => {
+          setCopied(true);
+          if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+          copyTimerRef.current = setTimeout(() => setCopied(false), 2500);
+        })
+        .catch(() => {});
+    }
   };
 
   // Download Text Resume (.txt)
@@ -327,7 +366,7 @@ Generated by Cognitrail AI Resume Builder • https://cognitrail.ai
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 activeTab === 'editor'
                   ? darkMode ? 'bg-[#0A1E3F] text-white border border-[#0265A6]' : 'bg-[#EBF3FA] text-[#0265A6] border border-[#0265A6]'
-                  : 'text-zinc-400 hover:text-white'
+                  : darkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-600 hover:text-[#051C3E]'
               }`}
             >
               Editor
@@ -337,7 +376,7 @@ Generated by Cognitrail AI Resume Builder • https://cognitrail.ai
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 activeTab === 'preview'
                   ? darkMode ? 'bg-[#0A1E3F] text-white border border-[#0265A6]' : 'bg-[#EBF3FA] text-[#0265A6] border border-[#0265A6]'
-                  : 'text-zinc-400 hover:text-white'
+                  : darkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-600 hover:text-[#051C3E]'
               }`}
             >
               Live Preview
@@ -449,6 +488,31 @@ Generated by Cognitrail AI Resume Builder • https://cognitrail.ai
                   />
                 </div>
               </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] font-bold uppercase opacity-70 block mb-1">Location</label>
+                  <input
+                    type="text"
+                    value={formData.location}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    className={`w-full px-3 py-1.5 rounded-xl text-xs border outline-none ${
+                      darkMode ? 'bg-[#071326] border-[#003B73] text-white' : 'bg-[#EBF3FA] border-[#BACDDF] text-black'
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold uppercase opacity-70 block mb-1">GitHub URL</label>
+                  <input
+                    type="text"
+                    value={formData.github}
+                    onChange={(e) => setFormData({ ...formData, github: e.target.value })}
+                    className={`w-full px-3 py-1.5 rounded-xl text-xs border outline-none ${
+                      darkMode ? 'bg-[#071326] border-[#003B73] text-white' : 'bg-[#EBF3FA] border-[#BACDDF] text-black'
+                    }`}
+                  />
+                </div>
+              </div>
             </div>
 
             {/* Summary */}
@@ -515,22 +579,26 @@ Generated by Cognitrail AI Resume Builder • https://cognitrail.ai
               <span className="text-xs font-bold opacity-60">Layout: {RESUME_TEMPLATES.find(t => t.id === selectedTemplate)?.name}</span>
             </div>
 
-            {/* Formatted Paper Preview Card */}
+            {/* Formatted Paper Preview Card with template-aware styling */}
             <div className={`p-6 sm:p-8 rounded-2xl border shadow-xl text-left space-y-5 transition-all ${
+              selectedTemplate === 'academic_cv' ? 'font-serif' : selectedTemplate === 'creative_portfolio' ? 'border-l-4 border-l-[#0265A6]' : ''
+            } ${
               darkMode ? 'bg-[#071326] border-[#003B73] text-white' : 'bg-white border-zinc-300 text-black'
             }`}>
               {/* Paper Header */}
-              <div className="border-b pb-4">
-                <h1 className="text-2xl font-black uppercase tracking-tight text-[#0265A6]">
+              <div className={`border-b pb-4 ${selectedTemplate === 'executive_minimal' ? 'text-center' : ''}`}>
+                <h1 className={`text-2xl font-black uppercase tracking-tight ${selectedTemplate === 'executive_minimal' ? 'text-current' : 'text-[#0265A6]'}`}>
                   {formData.fullName}
                 </h1>
                 <p className="text-xs font-bold uppercase tracking-wider text-[#6096BA] mb-2">
                   {formData.targetRole}
                 </p>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] opacity-80">
+                <div className={`flex flex-wrap gap-x-4 gap-y-1 text-[11px] opacity-80 ${selectedTemplate === 'executive_minimal' ? 'justify-center' : ''}`}>
                   <span>✉️ {formData.email}</span>
                   <span>📞 {formData.phone}</span>
                   <span>📍 {formData.location}</span>
+                  {formData.linkedin && <span>🔗 {formData.linkedin}</span>}
+                  {formData.github && <span>💻 {formData.github}</span>}
                 </div>
               </div>
 
@@ -557,6 +625,26 @@ Generated by Cognitrail AI Resume Builder • https://cognitrail.ai
                   ))}
                 </div>
               </div>
+
+              {/* Experience / Internships */}
+              {formData.experiences.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-black uppercase tracking-wider text-[#0265A6] border-b pb-1 mb-2">
+                    Experience & Internships
+                  </h4>
+                  <div className="space-y-2.5 text-xs">
+                    {formData.experiences.map((exp, idx) => (
+                      <div key={idx}>
+                        <div className="flex items-center justify-between font-bold">
+                          <span>{exp.role} • {exp.company}</span>
+                          <span className="text-[10px] text-[#0265A6]">{exp.duration}</span>
+                        </div>
+                        <p className="opacity-80 text-[11px] mt-0.5">{exp.highlights}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Education */}
               <div>
@@ -594,6 +682,20 @@ Generated by Cognitrail AI Resume Builder • https://cognitrail.ai
                   ))}
                 </div>
               </div>
+
+              {/* Certifications */}
+              {formData.certifications.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-black uppercase tracking-wider text-[#0265A6] border-b pb-1 mb-2">
+                    Certifications
+                  </h4>
+                  <ul className="list-disc list-inside text-[11px] space-y-0.5 opacity-90">
+                    {formData.certifications.map((cert, idx) => (
+                      <li key={idx}>{cert}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
         </div>

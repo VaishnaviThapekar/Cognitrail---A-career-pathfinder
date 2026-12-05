@@ -1,7 +1,51 @@
 // Salary Negotiation & Career Transition Service
 // Provides AI-powered salary negotiation and career change guidance
+import { callAICompletion } from './aiClient.js';
 
-class SalaryNegotiationCoach {
+class BaseCareerCoach {
+    async callAI(query) {
+        try {
+            const messages = [
+                {
+                    role: 'system',
+                    content: 'You are an expert career coach and salary negotiation specialist. Be direct, practical, and empowering.'
+                },
+                {
+                    role: 'user',
+                    content: String(query || '')
+                }
+            ];
+            return await callAICompletion(messages, { temperature: 0.7, maxTokens: 2000 });
+        } catch (error) {
+            console.error('Career Coaching Error:', error);
+            return this.getFallbackResponse();
+        }
+    }
+
+    getFallbackResponse() {
+        return `💼 **Career Coaching Resources:**
+
+**For Salary Negotiation:**
+✅ Research glassdoor.com, levels.fyi, payscale.com
+✅ Know your market value before negotiating
+✅ Wait until offer stage to discuss salary
+✅ Always counter-offer professionally
+
+**For Career Transition:**
+✅ Learn by doing (projects > courses)
+✅ Build portfolio/side projects
+✅ Network in target industry
+✅ Reframe resume for new role
+
+**For Career Growth:**
+✅ Find mentor in target role
+✅ Take on high-visibility projects
+✅ Develop leadership skills early
+✅ Communicate career goals`;
+    }
+}
+
+class SalaryNegotiationCoach extends BaseCareerCoach {
     /**
      * Get salary benchmark data and negotiation strategy
      */
@@ -83,7 +127,8 @@ Cover:
      * Get benefits negotiation tips
      */
     async negotiateBenefits(role, company, currentBenefits = {}) {
-        const query = `Create benefits negotiation strategy for ${role} at ${company}:
+        const safeBenefits = currentBenefits && typeof currentBenefits === 'object' ? currentBenefits : {};
+        const query = `Create benefits negotiation strategy for ${role || 'target role'} at ${company || 'target company'}:
 
 Benefits to Consider:
 1. **Time Off** - Vacation, sick days, sabbatical
@@ -97,7 +142,7 @@ Benefits to Consider:
 9. **Wellness** - Gym, mental health resources
 10. **Commute** - Transit allowance, parking
 
-${Object.keys(currentBenefits).length > 0 ? `Current Benefits: ${JSON.stringify(currentBenefits)}` : ''}
+${Object.keys(safeBenefits).length > 0 ? `Current Benefits: ${JSON.stringify(safeBenefits)}` : ''}
 
 Provide negotiation scripts for each category.`;
 
@@ -105,7 +150,7 @@ Provide negotiation scripts for each category.`;
     }
 }
 
-class CareerTransitionCoach {
+class CareerTransitionCoach extends BaseCareerCoach {
     /**
      * Get guidance on career transition
      */
@@ -137,10 +182,11 @@ Include specific resources and realistic timelines.`;
      * Get guidance on industry change
      */
     async changeIndustry(currentIndustry, targetIndustry, currentRole = '', skills = []) {
-        const query = `Guide me on transitioning from ${currentIndustry} to ${targetIndustry} industry:
+        const safeSkills = Array.isArray(skills) ? skills : [];
+        const query = `Guide me on transitioning from ${currentIndustry || 'current'} to ${targetIndustry || 'target'} industry:
 
 ${currentRole ? `Current Role: ${currentRole}` : ''}
-${skills.length > 0 ? `My Skills: ${skills.join(', ')}` : ''}
+${safeSkills.length > 0 ? `My Skills: ${safeSkills.join(', ')}` : ''}
 
 Cover:
 1. **Transferable Skills** - What carries over
@@ -237,100 +283,6 @@ Show:
 Include salary potential, work-life balance, and satisfaction for each.`;
 
         return await this.callAI(query);
-    }
-
-    /**
-     * Call AI API
-     */
-    async callAI(query) {
-        try {
-            const provider = import.meta.env.VITE_AI_PROVIDER || 'openai';
-            const apiKey = provider === 'openai'
-                ? import.meta.env.VITE_OPENAI_API_KEY
-                : import.meta.env.VITE_GEMINI_API_KEY;
-
-            const messages = [
-                {
-                    role: 'system',
-                    content: 'You are an expert career coach and salary negotiation specialist. Be direct, practical, and empowering.'
-                },
-                {
-                    role: 'user',
-                    content: query
-                }
-            ];
-
-            if (provider === 'openai') {
-                return await this.callOpenAI(messages, apiKey);
-            } else if (provider === 'gemini') {
-                return await this.callGemini(messages, apiKey);
-            }
-        } catch (error) {
-            console.error('Career Coaching Error:', error);
-            return this.getFallbackResponse();
-        }
-    }
-
-    async callOpenAI(messages, apiKey) {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${apiKey}`
-            },
-            body: JSON.stringify({
-                model: 'gpt-4',
-                messages: messages,
-                temperature: 0.7,
-                max_tokens: 2000
-            })
-        });
-
-        if (!response.ok) throw new Error('OpenAI API failed');
-        const data = await response.json();
-        return data.choices[0].message.content;
-    }
-
-    async callGemini(messages, apiKey) {
-        const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`,
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: messages.map(msg => ({
-                        role: msg.role === 'user' ? 'user' : 'model',
-                        parts: [{ text: msg.content }]
-                    }))
-                })
-            }
-        );
-
-        if (!response.ok) throw new Error('Gemini API failed');
-        const data = await response.json();
-        return data.candidates[0].content.parts[0].text;
-    }
-
-    getFallbackResponse() {
-        return `💼 **Career Coaching Resources:**
-
-**For Salary Negotiation:**
-✅ Research glassdoor.com, levels.fyi, payscale.com
-✅ Know your market value before negotiating
-✅ Wait until offer stage to discuss salary
-✅ Always counter-offer professionally
-
-**For Career Transition:**
-✅ Learn by doing (projects > courses)
-✅ Build portfolio/side projects
-✅ Network in target industry
-✅ Reframe resume for new role
-
-**For Career Growth:**
-✅ Find mentor in target role
-✅ Take on high-visibility projects
-✅ Develop leadership skills early
-✅ Communicate career goals`;
     }
 }
 

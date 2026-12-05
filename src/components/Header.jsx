@@ -160,8 +160,10 @@ const Header = ({
               <button
                 onClick={() => {
                   if (onHomeClick) onHomeClick();
-                  const el = document.getElementById('domains');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  setTimeout(() => {
+                    const el = document.getElementById('domains');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }, 60);
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                   darkMode ? 'text-zinc-200 hover:text-[#6096BA] hover:bg-[#0A1E3F]' : 'text-zinc-800 hover:text-[#0265A6] hover:bg-[#EBF3FA]'
@@ -567,9 +569,11 @@ const Header = ({
                 <button
                   onClick={() => {
                     if (onHomeClick) onHomeClick();
-                    const el = document.getElementById('domains');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
                     closeMobileMenu();
+                    setTimeout(() => {
+                      const el = document.getElementById('domains');
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }, 60);
                   }}
                   className={`flex items-center gap-2 p-2.5 rounded-xl text-xs font-bold text-left border transition-colors ${
                     darkMode ? 'bg-[#0A1E3F] border-[#003B73] text-[#EBF3FA]' : 'bg-white border-[#BACDDF] text-[#051C3E]'
@@ -724,6 +728,36 @@ const Header = ({
                   <Map className="w-4 h-4 text-[#0265A6]" />
                   <span>{t('navRoadmap', 'Roadmaps')}</span>
                 </button>
+
+                {onOpenNews && (
+                  <button
+                    onClick={() => {
+                      onOpenNews();
+                      closeMobileMenu();
+                    }}
+                    className={`flex items-center gap-2 p-2.5 rounded-xl text-xs font-bold text-left border transition-colors ${
+                      darkMode ? 'bg-[#0A1E3F] border-[#003B73] text-[#EBF3FA]' : 'bg-white border-[#BACDDF] text-[#051C3E]'
+                    }`}
+                  >
+                    <Newspaper className="w-4 h-4 text-[#0265A6]" />
+                    <span>{t('navNews', 'Career News')}</span>
+                  </button>
+                )}
+
+                {onOpenCloudSync && (
+                  <button
+                    onClick={() => {
+                      onOpenCloudSync();
+                      closeMobileMenu();
+                    }}
+                    className={`flex items-center gap-2 p-2.5 rounded-xl text-xs font-bold text-left border transition-colors ${
+                      darkMode ? 'bg-[#0A1E3F] border-[#003B73] text-[#EBF3FA]' : 'bg-white border-[#BACDDF] text-[#051C3E]'
+                    }`}
+                  >
+                    <Cloud className="w-4 h-4 text-[#0265A6]" />
+                    <span>{t('cloudSyncTitle', 'Cloud Sync')}</span>
+                  </button>
+                )}
 
                 <button
                   onClick={() => {

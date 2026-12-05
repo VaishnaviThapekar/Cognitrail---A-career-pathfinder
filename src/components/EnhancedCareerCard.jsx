@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
 import { ChevronRight, DollarSign, GraduationCap, TrendingUp, Bookmark, Clock, Users, Star, Zap, Award, Heart, Share2, ExternalLink } from 'lucide-react';
 
-const EnhancedCareerCard = ({ career, onSelect, darkMode, savedCareers, setSavedCareers }) => {
+const EnhancedCareerCard = ({ career, onSelect, darkMode, savedCareers = [], setSavedCareers }) => {
     const [isFlipped, setIsFlipped] = useState(false);
-    const isBookmarked = savedCareers?.some(c => c.name === career.name);
+
+    if (!career) return null;
+
+    const safeSavedCareers = Array.isArray(savedCareers) ? savedCareers : [];
+    const isBookmarked = safeSavedCareers.some(c => c?.name === career.name);
 
     const toggleBookmark = (e) => {
         e.stopPropagation();
         if (setSavedCareers) {
             if (isBookmarked) {
-                setSavedCareers(savedCareers.filter(c => c.name !== career.name));
+                setSavedCareers(safeSavedCareers.filter(c => c?.name !== career.name));
             } else {
-                setSavedCareers([...savedCareers, career]);
+                setSavedCareers([...safeSavedCareers, career]);
             }
         }
     };
@@ -23,10 +27,11 @@ const EnhancedCareerCard = ({ career, onSelect, darkMode, savedCareers, setSaved
                 title: career.name,
                 text: career.description,
                 url: window.location.href
-            });
-        } else {
-            navigator.clipboard.writeText(`${career.name}: ${career.description}`);
-            alert('Career info copied to clipboard!');
+            }).catch(() => {});
+        } else if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(`${career.name}: ${career.description}`)
+                .then(() => alert('Career info copied to clipboard!'))
+                .catch(() => {});
         }
     };
 
@@ -253,7 +258,7 @@ const EnhancedCareerCard = ({ career, onSelect, darkMode, savedCareers, setSaved
 
                     {/* Learn More Button */}
                     <button
-                        onClick={() => onSelect(career)}
+                        onClick={() => onSelect && onSelect(career)}
                         className={`w-full py-2.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider transition-all btn-interactive flex items-center justify-center gap-1.5 ${
                             darkMode
                                 ? 'bg-white text-black hover:bg-zinc-200'
@@ -266,9 +271,10 @@ const EnhancedCareerCard = ({ career, onSelect, darkMode, savedCareers, setSaved
                 </div>
             </div>
 
-            <style jsx>{`
+            <style>{`
         .career-card-3d-container {
           perspective: 1000px;
+          min-height: 360px;
           height: 100%;
         }
 

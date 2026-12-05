@@ -51,15 +51,37 @@ const buildNewUser = (userData) => ({
     }
 });
 
+const safeReadUsers = () => {
+    try {
+        const parsed = JSON.parse(localStorage.getItem('cognitrial_users') || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+};
+
+const safeSaveUsers = (users) => {
+    try {
+        localStorage.setItem('cognitrial_users', JSON.stringify(users));
+    } catch (error) {
+        console.warn('Could not persist users:', error);
+    }
+};
+
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(() => {
-        const savedUser = localStorage.getItem('cognitrial_user');
-        if (savedUser) {
+        try {
+            const savedUser = localStorage.getItem('cognitrial_user');
+            if (savedUser) {
+                const parsed = JSON.parse(savedUser);
+                return parsed && typeof parsed === 'object' ? parsed : null;
+            }
+        } catch (error) {
+            console.error('Error loading user:', error);
             try {
-                return JSON.parse(savedUser);
-            } catch (error) {
-                console.error('Error loading user:', error);
                 localStorage.removeItem('cognitrial_user');
+            } catch {
+                // ignore storage cleanup errors
             }
         }
         return null;
@@ -68,21 +90,32 @@ export function AuthProvider({ children }) {
 
     // Save user to localStorage whenever it changes
     useEffect(() => {
-        if (user) {
-            localStorage.setItem('cognitrial_user', JSON.stringify(user));
-        } else {
-            localStorage.removeItem('cognitrial_user');
+        try {
+            if (user) {
+                localStorage.setItem('cognitrial_user', JSON.stringify(user));
+            } else {
+                localStorage.removeItem('cognitrial_user');
+            }
+        } catch (error) {
+            console.warn('Could not sync active user:', error);
         }
     }, [user]);
 
     // Sign Up function
     const signUp = (userData) => {
-        const newUser = buildNewUser(userData);
+        const targetEmail = (userData?.email || '').toLowerCase().trim();
+        if (!targetEmail) {
+            return { success: false, error: 'Please enter a valid email address' };
+        }
 
-        // Save to users database
-        const users = JSON.parse(localStorage.getItem('cognitrial_users') || '[]');
+        const users = safeReadUsers();
+        if (users.some(u => u.email && u.email.toLowerCase().trim() === targetEmail)) {
+            return { success: false, error: 'An account with this email already exists' };
+        }
+
+        const newUser = buildNewUser({ ...userData, email: targetEmail });
         users.push(newUser);
-        localStorage.setItem('cognitrial_users', JSON.stringify(users));
+        safeSaveUsers(users);
 
         setUser(newUser);
         return { success: true, user: newUser };
@@ -90,33 +123,37 @@ export function AuthProvider({ children }) {
 
     // Sign In function
     const signIn = (email, password) => {
-        const users = JSON.parse(localStorage.getItem('cognitrial_users') || '[]');
+        const users = safeReadUsers();
         const targetEmail = (email || '').toLowerCase().trim();
+        if (!targetEmail) {
+            return { success: false, error: 'Please enter a valid email address' };
+        }
+
         const foundUser = users.find(u => u.email && u.email.toLowerCase().trim() === targetEmail);
 
         if (foundUser) {
             if (foundUser.password === password) {
-                foundUser.lastLogin = new Date().toISOString();
-                const updatedUsers = users.map(u => u.id === foundUser.id ? foundUser : u);
-                localStorage.setItem('cognitrial_users', JSON.stringify(updatedUsers));
-                setUser(foundUser);
-                return { success: true, user: foundUser };
+                const updatedFound = { ...foundUser, lastLogin: new Date().toISOString() };
+                const updatedUsers = users.map(u => u.id === foundUser.id ? updatedFound : u);
+                safeSaveUsers(updatedUsers);
+                setUser(updatedFound);
+                return { success: true, user: updatedFound };
             } else {
                 return { success: false, error: 'Incorrect password for this account' };
             }
         }
 
         // Auto-create clean student account if signing in for the first time
-        const rawName = targetEmail.split('@')[0].replace(/[._-]/g, ' ');
-        const defaultName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+        const rawName = targetEmail.split('@')[0].replace(/[._-]/g, ' ').trim();
+        const defaultName = rawName ? rawName.charAt(0).toUpperCase() + rawName.slice(1) : 'Student';
         const newUser = buildNewUser({
-            name: defaultName || 'Student',
+            name: defaultName,
             email: targetEmail,
             password: password
         });
 
         users.push(newUser);
-        localStorage.setItem('cognitrial_users', JSON.stringify(users));
+        safeSaveUsers(users);
         setUser(newUser);
         return { success: true, user: newUser };
     };
@@ -124,17 +161,36 @@ export function AuthProvider({ children }) {
     // Sign Out function
     const signOut = () => {
         setUser(null);
-        localStorage.removeItem('cognitrial_user');
+        try {
+            localStorage.removeItem('cognitrial_user');
+        } catch {
+            // ignore
+        }
+    };
+
+    // Delete current user account
+    const deleteAccount = () => {
+        if (!user) return { success: false, error: 'Not signed in' };
+        const users = safeReadUsers().filter(u => u.id !== user.id);
+        safeSaveUsers(users);
+        signOut();
+        return { success: true };
     };
 
     // Update user profile
     const updateProfile = (updates) => {
-        const updatedUser = { ...user, ...updates };
+        if (!user) return { success: false, error: 'Not signed in' };
+        const updatedUser = {
+            ...user,
+            ...updates,
+            preferences: updates?.preferences
+                ? { ...(user.preferences || {}), ...updates.preferences }
+                : user.preferences
+        };
 
-        // Update in users database
-        const users = JSON.parse(localStorage.getItem('cognitrial_users') || '[]');
+        const users = safeReadUsers();
         const updatedUsers = users.map(u => u.id === user.id ? updatedUser : u);
-        localStorage.setItem('cognitrial_users', JSON.stringify(updatedUsers));
+        safeSaveUsers(updatedUsers);
 
         setUser(updatedUser);
         return { success: true, user: updatedUser };
@@ -142,24 +198,27 @@ export function AuthProvider({ children }) {
 
     // Update user stats
     const updateStats = (statUpdates) => {
+        if (!user) return;
         const updatedUser = {
             ...user,
-            stats: { ...user.stats, ...statUpdates }
+            stats: { ...(user.stats || {}), ...statUpdates }
         };
 
-        const users = JSON.parse(localStorage.getItem('cognitrial_users') || '[]');
+        const users = safeReadUsers();
         const updatedUsers = users.map(u => u.id === user.id ? updatedUser : u);
-        localStorage.setItem('cognitrial_users', JSON.stringify(updatedUsers));
+        safeSaveUsers(updatedUsers);
 
         setUser(updatedUser);
     };
 
     // Save career
     const saveCareer = (career) => {
+        if (!user || !career) return { success: false, error: 'Not signed in' };
         const savedCareers = user.savedCareers || [];
+        const careerKey = career.id || career.name;
 
         // Check if already saved
-        if (savedCareers.some(c => c.id === career.id)) {
+        if (savedCareers.some(c => (c.id || c.name) === careerKey)) {
             return { success: false, error: 'Career already saved' };
         }
 
@@ -168,9 +227,9 @@ export function AuthProvider({ children }) {
             savedCareers: [...savedCareers, { ...career, savedAt: new Date().toISOString() }]
         };
 
-        const users = JSON.parse(localStorage.getItem('cognitrial_users') || '[]');
+        const users = safeReadUsers();
         const updatedUsers = users.map(u => u.id === user.id ? updatedUser : u);
-        localStorage.setItem('cognitrial_users', JSON.stringify(updatedUsers));
+        safeSaveUsers(updatedUsers);
 
         setUser(updatedUser);
         return { success: true };
@@ -178,14 +237,15 @@ export function AuthProvider({ children }) {
 
     // Remove saved career
     const removeSavedCareer = (careerId) => {
+        if (!user) return;
         const updatedUser = {
             ...user,
-            savedCareers: user.savedCareers.filter(c => c.id !== careerId)
+            savedCareers: (user.savedCareers || []).filter(c => (c.id || c.name) !== careerId)
         };
 
-        const users = JSON.parse(localStorage.getItem('cognitrial_users') || '[]');
+        const users = safeReadUsers();
         const updatedUsers = users.map(u => u.id === user.id ? updatedUser : u);
-        localStorage.setItem('cognitrial_users', JSON.stringify(updatedUsers));
+        safeSaveUsers(updatedUsers);
 
         setUser(updatedUser);
     };
@@ -196,6 +256,7 @@ export function AuthProvider({ children }) {
         signUp,
         signIn,
         signOut,
+        deleteAccount,
         updateProfile,
         updateStats,
         saveCareer,

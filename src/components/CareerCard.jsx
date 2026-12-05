@@ -58,7 +58,15 @@ const CareerCard = ({ career, onSelect, darkMode, savedCareers, setSavedCareers 
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       onClick={() => onSelect && onSelect(career)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect && onSelect(career);
+        }
+      }}
       className={`group cursor-pointer rounded-3xl border transition-all duration-300 overflow-hidden hover-lift flex flex-col justify-between ${
         darkMode
           ? 'bg-gradient-to-b from-[#0A1E3F] to-[#071326] border-[#003B73] hover:border-[#0265A6] hover:shadow-[0_12px_35px_rgba(2,101,166,0.25)]'

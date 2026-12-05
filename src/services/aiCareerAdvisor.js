@@ -1,11 +1,8 @@
 // AI Career Advisor Service
 // Handles all AI-powered career guidance using OpenAI GPT-4 or Google Gemini
 
-import { CAREER_DATABASE as careerDatabase } from '../data/careerDatabase';
-
-const API_PROVIDER = import.meta.env.VITE_AI_PROVIDER || 'openai';
-const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+import { CAREER_DATABASE as careerDatabase } from '../data/careerDatabase.js';
+import { callAICompletion } from './aiClient.js';
 
 // System prompt for AI advisor
 const SYSTEM_PROMPT = `You are an expert career counselor AI with deep knowledge of:
@@ -42,14 +39,7 @@ class AICareerAdvisor {
         try {
             const context = this.buildContext(userProfile);
             const messages = this.buildMessages(userQuery, context, conversationContext);
-
-            if (API_PROVIDER === 'openai') {
-                return await this.callOpenAI(messages);
-            } else if (API_PROVIDER === 'gemini') {
-                return await this.callGemini(messages);
-            } else {
-                throw new Error(`Unsupported AI provider: ${API_PROVIDER}`);
-            }
+            return await callAICompletion(messages, { temperature: 0.7, maxTokens: 1000 });
         } catch (error) {
             console.error('AI Career Advisor Error:', error);
             return this.getFallbackResponse(userQuery);
@@ -60,20 +50,24 @@ class AICareerAdvisor {
      * Build context from user profile and career database
      */
     buildContext(userProfile) {
-        const profileInfo = userProfile.interests
-            ? `User Interests: ${userProfile.interests.join(', ')}\n`
+        const profile = userProfile && typeof userProfile === 'object' ? userProfile : {};
+        const interests = Array.isArray(profile.interests) ? profile.interests : [];
+        const skills = Array.isArray(profile.skills) ? profile.skills : [];
+
+        const profileInfo = interests.length > 0
+            ? `User Interests: ${interests.join(', ')}\n`
             : '';
 
-        const skillsInfo = userProfile.skills
-            ? `User Skills: ${userProfile.skills.join(', ')}\n`
+        const skillsInfo = skills.length > 0
+            ? `User Skills: ${skills.join(', ')}\n`
             : '';
 
-        const educationInfo = userProfile.education
-            ? `Education: ${userProfile.education}\n`
+        const educationInfo = profile.education
+            ? `Education: ${profile.education}\n`
             : '';
 
-        const careerFocusInfo = userProfile.careerGoal
-            ? `Career Goal: ${userProfile.careerGoal}\n`
+        const careerFocusInfo = profile.careerGoal
+            ? `Career Goal: ${profile.careerGoal}\n`
             : '';
 
         return `${profileInfo}${skillsInfo}${educationInfo}${careerFocusInfo}
@@ -94,116 +88,88 @@ Industry Trends: Tech, AI/ML, Healthcare, Data Science, Cybersecurity growing ra
         ];
 
         // Add previous conversation messages
-        conversationContext.forEach(msg => {
-            messages.push({
-                role: msg.type === 'user' ? 'user' : 'assistant',
-                content: msg.text
+        if (Array.isArray(conversationContext)) {
+            conversationContext.forEach(msg => {
+                if (msg && msg.text) {
+                    messages.push({
+                        role: msg.type === 'user' ? 'user' : 'assistant',
+                        content: String(msg.text)
+                    });
+                }
             });
-        });
+        }
 
         // Add current query with context
         messages.push({
             role: 'user',
-            content: `${context}\n\nUser Query: ${userQuery}`
+            content: `${context}\n\nUser Query: ${String(userQuery || '')}`
         });
 
         return messages;
     }
 
     /**
-     * Call OpenAI GPT-4 API
-     */
-    async callOpenAI(messages) {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${OPENAI_API_KEY}`
-            },
-            body: JSON.stringify({
-                model: 'gpt-4',
-                messages: messages,
-                temperature: 0.7,
-                max_tokens: 1000,
-                top_p: 0.9
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error(`OpenAI API Error: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        return data.choices[0].message.content;
-    }
-
-    /**
-     * Call Google Gemini API
-     */
-    async callGemini(messages) {
-        const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    contents: messages.map(msg => ({
-                        role: msg.role === 'user' ? 'user' : 'model',
-                        parts: [{ text: msg.content }]
-                    }))
-                })
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error(`Gemini API Error: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        return data.candidates[0].content.parts[0].text;
-    }
-
-    /**
      * Fallback response when API is unavailable - searches local CAREER_DATABASE intelligently
      */
     getFallbackResponse(userQuery) {
-        const queryLower = userQuery.toLowerCase();
-        let matchedCareers = [];
+        const safeQuery = typeof userQuery === 'string' ? userQuery.trim() : '';
+        const queryLower = safeQuery.toLowerCase();
+        const stopWords = new Set(['tell', 'about', 'what', 'which', 'where', 'when', 'how', 'need', 'want', 'career', 'careers', 'path', 'paths', 'should', 'best', 'good', 'with', 'for', 'the', 'and', 'into', 'from', 'become']);
+        const tokens = queryLower
+            .split(/[^a-z0-9+/]+/)
+            .filter(tok => tok.length >= 2 && !stopWords.has(tok));
 
-        // Search through CAREER_DATABASE
-        Object.values(careerDatabase).forEach(domain => {
-            domain.subFields.forEach(subField => {
-                subField.careers.forEach(career => {
-                    if (
-                        career.name.toLowerCase().includes(queryLower) ||
-                        career.description.toLowerCase().includes(queryLower) ||
-                        career.skills.some(s => s.toLowerCase().includes(queryLower))
-                    ) {
-                        matchedCareers.push(career);
-                    }
+        let scoredMatches = [];
+
+        if (queryLower) {
+            Object.values(careerDatabase || {}).forEach(domain => {
+                (domain?.subFields || []).forEach(subField => {
+                    (subField?.careers || []).forEach(career => {
+                        const nameLower = (career.name || '').toLowerCase();
+                        const descLower = (career.description || '').toLowerCase();
+                        const skillsList = Array.isArray(career.skills) ? career.skills.map(s => s.toLowerCase()) : [];
+
+                        let score = 0;
+                        if (nameLower.includes(queryLower)) score += 10;
+                        if (descLower.includes(queryLower)) score += 4;
+                        if (skillsList.some(s => s.includes(queryLower))) score += 6;
+
+                        tokens.forEach(tok => {
+                            if (nameLower.includes(tok)) score += 5;
+                            if (skillsList.some(s => s.includes(tok))) score += 3;
+                            if (descLower.includes(tok)) score += 1;
+                        });
+
+                        if (score > 0) {
+                            scoredMatches.push({ career, score });
+                        }
+                    });
                 });
             });
-        });
+        }
 
-        if (matchedCareers.length > 0) {
-            const topMatch = matchedCareers[0];
-            return `🎯 **Found Career Match for "${userQuery}"**:
+        scoredMatches.sort((a, b) => b.score - a.score);
+
+        if (scoredMatches.length > 0) {
+            const topMatch = scoredMatches[0].career;
+            const colleges = Array.isArray(topMatch.topColleges)
+                ? topMatch.topColleges.map(c => typeof c === 'string' ? c : c.name).filter(Boolean).slice(0, 3)
+                : [];
+            return `🎯 **Found Career Match for "${safeQuery}"**:
 
 ### **${topMatch.name}**
 ${topMatch.description}
 
 💰 **Salary Range**: ${topMatch.salaryRange}
 🎓 **Education Required**: ${topMatch.education}
-🧠 **Key Skills**: ${topMatch.skills.slice(0, 5).join(', ')}
+🧠 **Key Skills**: ${(topMatch.skills || []).slice(0, 5).join(', ')}
 
-${topMatch.topColleges ? `🏛️ **Top Colleges**: ${topMatch.topColleges.map(c => typeof c === 'string' ? c : c.name).slice(0, 3).join(', ')}` : ''}
+${colleges.length > 0 ? `🏛️ **Top Colleges**: ${colleges.join(', ')}` : ''}
 
 💡 *Take our AI Career Quiz or check out the Career Explorer for full interactive roadmaps!*`;
         }
 
-        return `I received your question: "${userQuery}"\n\n📝 Here are immediate resources available in Cognitrail:\n\n1. **Take AI Career Quiz** - 10 questions to find your ideal field\n2. **Explore 150+ Careers** - Filter by technology, engineering, medicine, arts\n3. **College Finder** - 192+ top institutions with ratings & fees\n4. **Skills Gap Analyzer** - Compare your current skills against target roles\n5. **Resume & Interview Simulator** - Prepare with real-time feedback\n\n*(Configure VITE_GEMINI_API_KEY or VITE_OPENAI_API_KEY in .env for custom live generative responses)*`;
+        return `I received your question${safeQuery ? `: "${safeQuery}"` : ''}\n\n📝 Here are immediate resources available in Cognitrail:\n\n1. **Take AI Career Quiz** - 10 questions to find your ideal field\n2. **Explore Career Pathways** - Filter by technology, engineering, medicine, arts & more\n3. **College Finder** - 140+ top institutions with ratings & fees\n4. **Skills Gap Analyzer** - Compare your current skills against target roles\n5. **Resume & Interview Simulator** - Prepare with real-time feedback\n\n*(Configure VITE_GEMINI_API_KEY or VITE_OPENAI_API_KEY in .env for custom live generative responses)*`;
     }
 }
 

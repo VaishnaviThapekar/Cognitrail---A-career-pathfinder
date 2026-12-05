@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X, DollarSign, Calendar, GraduationCap, Award, MapPin,
   Star, Brain, ExternalLink, Map, TrendingUp, Sparkles,
@@ -19,21 +19,36 @@ const CareerDetailModal = ({
   const [showRoadmap, setShowRoadmap] = useState(false);
   const [activeCareer, setActiveCareer] = useState(career);
   const [calendarDownloaded, setCalendarDownloaded] = useState(false);
+  const calendarTimerRef = useRef(null);
+
+  useEffect(() => {
+    setActiveCareer(career);
+  }, [career]);
+
+  useEffect(() => {
+    return () => {
+      if (calendarTimerRef.current) clearTimeout(calendarTimerRef.current);
+    };
+  }, []);
 
   const topRecruiters = getTopRecruiters(activeCareer);
   const futureProofScore = getFutureProofScore(activeCareer);
   const workFlexibility = getWorkFlexibility(activeCareer);
 
-  // Keyboard Escape listener
+  // Keyboard Escape listener — close nested CareerRoadmap first if open
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (onClose) onClose();
+        if (showRoadmap) {
+          setShowRoadmap(false);
+        } else if (onClose) {
+          onClose();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, showRoadmap]);
 
   if (!activeCareer) return null;
 
@@ -237,7 +252,8 @@ const CareerDetailModal = ({
                   onClick={() => {
                     downloadCalendarICS(activeCareer);
                     setCalendarDownloaded(true);
-                    setTimeout(() => setCalendarDownloaded(false), 2500);
+                    if (calendarTimerRef.current) clearTimeout(calendarTimerRef.current);
+                    calendarTimerRef.current = setTimeout(() => setCalendarDownloaded(false), 2500);
                   }}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold btn-interactive flex items-center gap-1.5 cursor-pointer border ${
                     darkMode
@@ -528,9 +544,9 @@ const CareerDetailModal = ({
                             <span className={`text-xs sm:text-sm font-bold ${darkMode ? 'text-white' : 'text-black'}`}>
                               {collegeName}
                             </span>
-                            {collegeRating && (
+                            {collegeRating != null && !Number.isNaN(Number(collegeRating)) && (
                               <div className="text-[11px] font-semibold text-zinc-500 mt-0.5">
-                                ⭐ {collegeRating.toFixed(1)}/5.0 Rating
+                                ⭐ {Number(collegeRating).toFixed(1)}/5.0 Rating
                               </div>
                             )}
                           </div>

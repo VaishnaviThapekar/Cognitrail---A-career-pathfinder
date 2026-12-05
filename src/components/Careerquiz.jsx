@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     Sparkles, ArrowRight, ArrowLeft, CheckCircle2,
     Brain, Target, Heart, TrendingUp, Award, X, RotateCcw,
@@ -102,6 +102,14 @@ const CareerQuiz = ({ onClose, darkMode, onComplete, onSelectCareer }) => {
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [onClose]);
+
+    const analyzeTimerRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            if (analyzeTimerRef.current) clearTimeout(analyzeTimerRef.current);
+        };
+    }, []);
 
     // Restore quiz progress from localStorage on initial mount
     useEffect(() => {
@@ -397,7 +405,8 @@ const CareerQuiz = ({ onClose, darkMode, onComplete, onSelectCareer }) => {
         setValidationError('');
         setIsAnalyzing(true);
 
-        setTimeout(() => {
+        if (analyzeTimerRef.current) clearTimeout(analyzeTimerRef.current);
+        analyzeTimerRef.current = setTimeout(() => {
             try {
                 const generatedResults = calculateCareerRecommendations(answers);
                 setResults(generatedResults);
