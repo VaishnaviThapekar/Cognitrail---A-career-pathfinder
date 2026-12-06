@@ -22,6 +22,8 @@ import { resumeAnalyzer } from '../src/services/resumeAnalyzer.js';
 import { interviewCoach } from '../src/services/interviewCoach.js';
 import { aiAdvisor } from '../src/services/aiCareerAdvisor.js';
 import { salaryCoach } from '../src/services/careerCoach.js';
+import aiProxyHandler from '../api/ai.js';
+import newsProxyHandler from '../api/news.js';
 
 // Merge EXTRA_COLLEGES idempotently prior to tests
 mergeCollegesData(EXTRA_COLLEGES);
@@ -366,4 +368,67 @@ test('12. Live Services Boundary Checks & Offline Resilience', async () => {
   // 5. Salary Coach inherits callAI without throwing TypeError: this.callAI is not a function
   const salaryAdvice = await salaryCoach.getSalaryStrategy('Software Engineer', 'Bengaluru', '3');
   assert.ok(typeof salaryAdvice === 'string' && salaryAdvice.length > 0, 'salaryCoach.getSalaryStrategy must execute without crashing');
+});
+
+test('13. Serverless Proxy Handlers Validation & Offline Safety', async () => {
+  const createMockRes = () => {
+    const res = {
+      statusCode: 200,
+      headers: {},
+      body: null,
+      setHeader(name, value) {
+        this.headers[name] = value;
+      },
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(payload) {
+        this.body = payload;
+        return this;
+      },
+    };
+    return res;
+  };
+
+  // AI proxy: rejects non-POST with 405
+  const methodRes = createMockRes();
+  await aiProxyHandler({ method: 'GET' }, methodRes);
+  assert.equal(methodRes.statusCode, 405);
+
+  // AI proxy: rejects empty messages with 400
+  const badBodyRes = createMockRes();
+  await aiProxyHandler({ method: 'POST', body: { messages: [] } }, badBodyRes);
+  assert.equal(badBodyRes.statusCode, 400);
+
+  // AI proxy: returns 503 when keys are unset/placeholder
+  const prevOpenAI = process.env.OPENAI_API_KEY;
+  const prevViteOpenAI = process.env.VITE_OPENAI_API_KEY;
+  const prevGemini = process.env.GEMINI_API_KEY;
+  const prevViteGemini = process.env.VITE_GEMINI_API_KEY;
+  delete process.env.OPENAI_API_KEY;
+  delete process.env.VITE_OPENAI_API_KEY;
+  delete process.env.GEMINI_API_KEY;
+  delete process.env.VITE_GEMINI_API_KEY;
+
+  try {
+    const noKeyRes = createMockRes();
+    await aiProxyHandler({ method: 'POST', body: { messages: [{ role: 'user', content: 'Hi' }] } }, noKeyRes);
+    assert.equal(noKeyRes.statusCode, 503);
+
+    // News proxy: rejects POST with 405 and returns empty articles cleanly when unconfigured
+    const newsMethodRes = createMockRes();
+    await newsProxyHandler({ method: 'POST' }, newsMethodRes);
+    assert.equal(newsMethodRes.statusCode, 405);
+
+    const newsOkRes = createMockRes();
+    await newsProxyHandler({ method: 'GET' }, newsOkRes);
+    assert.equal(newsOkRes.statusCode, 200);
+    assert.deepEqual(newsOkRes.body, { articles: [] });
+  } finally {
+    if (prevOpenAI !== undefined) process.env.OPENAI_API_KEY = prevOpenAI;
+    if (prevViteOpenAI !== undefined) process.env.VITE_OPENAI_API_KEY = prevViteOpenAI;
+    if (prevGemini !== undefined) process.env.GEMINI_API_KEY = prevGemini;
+    if (prevViteGemini !== undefined) process.env.VITE_GEMINI_API_KEY = prevViteGemini;
+  }
 });

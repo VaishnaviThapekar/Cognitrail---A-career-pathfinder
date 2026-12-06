@@ -1,7 +1,15 @@
 ﻿node_modules/
 dist/
 build/
+coverage/
 .vite/
+.eslintcache
 .env
+.env.*
+!.env.example
 .DS_Store
 *.log
+playwright-report/
+test-results/
+tmp/
+temp/

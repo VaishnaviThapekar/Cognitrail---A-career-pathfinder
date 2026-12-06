@@ -23,6 +23,24 @@ const isPlaceholderKey = (key) => {
  * Throws a clear Error if keys are missing/placeholder or network call fails so callers can gracefully fallback.
  */
 export async function callAICompletion(messages, { temperature = 0.7, maxTokens = 2000 } = {}) {
+    if (typeof window !== 'undefined') {
+        try {
+            const proxyResponse = await fetch('/api/ai', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages, temperature, maxTokens }),
+            });
+            if (proxyResponse.ok) {
+                const proxyData = await proxyResponse.json();
+                if (proxyData?.content) {
+                    return proxyData.content;
+                }
+            }
+        } catch {
+            // Proxy unavailable locally; fall through to optional local dev key or offline fallback
+        }
+    }
+
     const env = getEnv();
     const provider = (env.VITE_AI_PROVIDER || 'openai').toLowerCase().trim();
 

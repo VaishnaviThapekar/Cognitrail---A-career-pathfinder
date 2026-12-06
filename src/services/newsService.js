@@ -13,7 +13,7 @@ const env = getEnv();
 const NEWS_SOURCES = {
     GNEWS: {
         baseUrl: 'https://gnews.io/api/v4',
-        apiKey: env.VITE_GNEWS_API_KEY || '58a0c7103d40f2eac9abb8a0335a3ac7',
+        apiKey: env.VITE_GNEWS_API_KEY || '',
     },
     NEWSAPI: {
         baseUrl: 'https://newsapi.org/v2',
@@ -179,9 +179,42 @@ const getEmojiForCategory = (category) => {
     return emojiMap[category] || '📰';
 };
 
+// Fetch news via server-side proxy when deployed in browser
+export const fetchProxyCareerNews = async () => {
+    if (typeof window === 'undefined') return [];
+    try {
+        const response = await fetch('/api/news');
+        if (!response.ok) return [];
+        const data = await response.json();
+        if (Array.isArray(data?.articles) && data.articles.length > 0) {
+            return data.articles.map((article, index) => {
+                const title = article?.title || 'Career Update';
+                const summary = article?.summary || title;
+                const category = categorizeNews(title, summary);
+                return {
+                    ...article,
+                    id: article?.id || `proxy-${index}-${Date.now()}`,
+                    category,
+                    title,
+                    summary,
+                    image: article?.image || getEmojiForCategory(category),
+                };
+            });
+        }
+        return [];
+    } catch {
+        return [];
+    }
+};
+
 // Main function to fetch all news
 export const fetchAllCareerNews = async () => {
     try {
+        const proxyArticles = await fetchProxyCareerNews();
+        if (proxyArticles.length > 0) {
+            return proxyArticles;
+        }
+
         // Try GNews first (usually most reliable)
         const gnewsArticles = await fetchGNewsCareerNews();
         if (gnewsArticles.length > 0) {
